@@ -367,6 +367,8 @@ h3{margin:0 0 10px;font-size:12px;font-weight:500;letter-spacing:.6px;text-trans
 .card.incC.warn .incR{color:#9a7300}
 :root[data-theme="dark"] .card.incC.warn .incR{color:#ffd98a}
 .card.incNeed{border-width:2px}
+.scF.incTop label.lbl{white-space:normal}
+.incO .scF select,.incO .scF .xsel{margin:0}
 input.pr-red{box-shadow:inset 0 0 0 2px var(--red)}
 input.pr-warn{box-shadow:inset 0 0 0 2px #d9a400}
 .pr-note{font-size:13px;margin:-6px 4px 10px}.pr-note.red{color:var(--red)}.pr-note.warn{color:#9a7300}
@@ -379,7 +381,7 @@ input.pr-warn{box-shadow:inset 0 0 0 2px #d9a400}
 .pr-pills>.pr-pill:last-child:nth-child(odd){grid-column:1/-1}
 .pr-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border:1px solid var(--line);border-radius:999px;padding:3px 10px;line-height:1.25;color:var(--txt);text-align:center;overflow:hidden}
 .pr-pill small{font-size:11px;color:var(--mut);max-width:100%;overflow-wrap:anywhere}
-.pr-pill i{font-style:normal}
+.pr-pill i{font-style:normal;white-space:nowrap;min-width:max-content;flex:none}
 button.pr-pill{width:auto;min-height:0;margin:0;font-size:14px;font-weight:400;letter-spacing:normal;background:var(--field);border-color:var(--mut);cursor:pointer}
 button.pr-pill.sel{background:var(--ok-bg);border-color:var(--ok);font-weight:600}
 button.pr-pill.sel small{color:var(--ok)}
@@ -439,6 +441,7 @@ button.xsel.xs-hint{white-space:normal}
 .btn-out{background:transparent;color:var(--ink);border:1px dashed #8d8a85}
 .btn-soft{background:var(--field);color:var(--ink)}
 .btn-red{background:transparent;color:var(--red);border:1px solid var(--red)}
+.btn-pill{border-radius:999px}
 .row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
 .between{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .muted{color:var(--mut);font-size:13px}.small{font-size:12px}
@@ -542,6 +545,7 @@ html[data-mode="pc"] .mbar{max-width:920px}
 .vitTh{width:64px;height:64px;flex:0 0 64px;object-fit:cover;border-radius:10px;background:var(--line)}
 .vitDesc{white-space:pre-line;margin-top:2px}
 #vbPhList .phT{touch-action:auto}
+.phAdd{display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--mut);border:1.5px dashed var(--mut);background:transparent;cursor:pointer;touch-action:auto}
 .phT.drag{z-index:5;box-shadow:0 6px 16px rgba(0,0,0,.3);opacity:.92}
 .phT.phP img{opacity:.55}
 .phN{position:absolute;left:8px;top:6px;font-size:12px;color:var(--mut)}
@@ -751,32 +755,11 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
   <!-- ПРИХОД -->
   <div id="incM" class="modal"><div class="modal-in">
     <div class="mhead"><h2>Приход товара</h2><button class="close" onclick="closeModal('incM')" aria-label="Закрыть">×</button></div>
-    <label class="lbl">Номер накладной</label>
-    <input id="iInv" placeholder="по желанию">
-    <label class="lbl">Строка накладной</label>
-    <input id="iRaw" placeholder="по желанию: название как у поставщика" onchange="incRaw()">
-    <p id="iRawNote" class="muted small" style="margin:0 4px 8px;"></p>
-    <label class="lbl">Товар</label>
-    <select id="iSel" data-search="1" onchange="onIncSel()"></select>
-    <div id="iNewBox" style="display:none;">
-      <label class="lbl">Название нового товара</label>
-      <input id="iNewName">
-      <label class="lbl">Категория</label>
-      <select id="iNewCat" onchange="incHint()"></select>
-    </div>
-    <div class="row">
-      <div><label class="lbl">Кол-во</label><input id="iQty" type="number" inputmode="decimal" oninput="incHint()"></div>
-      <div><label class="lbl">Себестоимость за шт.</label><input id="iPrice" type="number" inputmode="decimal" step="0.01" placeholder="233,57" oninput="incHint()"></div>
-    </div>
-    <p id="iHint" class="muted small" style="margin:0 4px 10px;"></p>
-    <div id="iRetBox" style="display:none;">
-      <label class="lbl">Новая розничная цена, кратна 5 ₽</label>
-      <input id="iRetail" type="number" inputmode="numeric" step="5" onfocus="kbKeep(this)" oninput="S.incTouched=true;incMark()" onchange="this.value=ceil5Inp(this.value);incMark()">
-      <p id="iRetNote" class="pr-note"></p>
-    </div>
-    <button class="btn-out" onclick="addIncLine()">+ Строка</button>
     <div id="incL"></div>
+    <button class="btn-out" onclick="addIncLine()">+ Строка</button>
     <div class="between" style="margin:12px 0;"><span class="muted">Итого по накладной</span><b id="iTot">0</b></div>
+    <label class="lbl">Комментарий</label>
+    <textarea id="iCom" rows="2" placeholder="по желанию: поставщик, что не так с поставкой"></textarea>
     <button class="btn-main" onclick="submitIncome()">Провести приход</button>
   </div></div>
 
@@ -789,6 +772,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <input id="wQty" type="number" inputmode="decimal">
     <label class="lbl">Причина</label>
     <textarea id="wReason" rows="2" placeholder="Брак, увядание, сломан…"></textarea>
+    <label class="opt" id="wSupBox"><input type="checkbox" id="wSup">За счёт поставщика (рекламация, не убыток магазина)</label>
     <label class="lbl">Фото (по желанию)</label>
     <input type="file" id="wPhoto" accept="image/*">
     <button class="btn-red" onclick="submitWoff()">Списать</button>
@@ -1061,7 +1045,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
 <div id="syncBar" role="status">Обновляю данные…</div>
 
 <script>
-const APP_VERSION = "PROD 62 · 24.11.2026";   // doGet подставляет из Version.js (P4.5)
+const APP_VERSION = "PROD 63 · 26.11.2026";   // doGet подставляет из Version.js (P4.5)
 /** Ссылка развёртывания Apps Script (…/exec). Пусто — приложение работает внутри Google как раньше. */
 const API_URL = "https://script.google.com/macros/s/AKfycbwMraVPsYx4oR5FDobQ2ATKKp_tPPf4sRRqLsNnGkd7Jge16QCmTpotNF1JrHPpWiiCDg/exec";
 const R = { ADMIN: "Администратор", MANAGER: "Менеджер", FLORIST: "Флорист", LOGIST: "Логист", COURIER: "Курьер" };
@@ -1508,7 +1492,7 @@ function qRetryLater() {
 window.addEventListener("online", () => { if (Q.jobs.length) { Q.offline = false; updQ(); runQ(); } });
 window.addEventListener("offline", () => { Q.offline = true; updQ(); });
 /** Записи, которые сервер узнаёт по requestId (dedupePut_ / onceRq_): после обрыва можно спросить opStatus, прошла ли. */
-const RQ_SAFE = ["createOrder", "processStock", "addPayment", "refundOverpay", "editOrderItems", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll"];
+const RQ_SAFE = ["createOrder", "processStock", "addPayment", "refundOverpay", "editOrderItems", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll", "wheelGiftIssue"];
 /** requestId действия: поле requestId в объекте или строка вида uuid() среди аргументов. Пусто — проверить нельзя. */
 function jobRq(j) {
   if (RQ_SAFE.indexOf(j.fn) < 0) return "";
@@ -1826,6 +1810,7 @@ function loadMore(what, after, fail) {
   srv("getMore", [S.token, what], r => {
     if (r.closed) S.more.closed = r.closed;
     if (r.payments) S.more.pays = r.payments;
+    if (r.wheel) S.more.wheel = r.wheel;
     after();
   }, err => { const m = cleanErr(err && err.message ? err.message : err); if (fail) fail(isNetErr(m) ? "Нет интернета — загрузить не получилось. Попробуйте, когда связь вернётся." : m); });
 }
@@ -2067,7 +2052,7 @@ function openCard(id) {
     (o.assembler !== "-" ? kv("Собирает / собрал", esc(o.assembler)) : "") + (o.logist !== "-" ? kv("Выдал", esc(o.logist)) : "") +
     kv("Создан", esc(o.created)) + kv("Взят в сборку", esc(o.tTaken)) + kv("Собран", esc(o.tDone)) + kv(o.courier && o.status !== ST.PICKED ? "Передан курьеру" : "Выдан", esc(o.tOut)) + kv("Вручён", esc(o.tDlv)) +
     (o.costFact ? kv("Себестоимость", money(o.costFact)) + kv("Маржа", money(o.margin)) : "") +
-    kv("Причина", esc(o.reason)) + kv("Судьба товара", esc(o.fate));
+    kv("Причина", esc(o.reason)) + kv("Судьба товара", esc(o.fate)) + wheelCardHtml(o);
   h += '<div style="height:12px;"></div>';
   [["Открыть фото-пример", o.photoEx], ["Открыть фото сборки", o.photoAs], ["Открыть фото вручения", o.photoDl]].forEach(p => {
     if (/^https?:\/\//.test(p[1])) h += '<a class="ph" href="' + esc(p[1]) + '" target="_blank" rel="noopener">' + p[0] + "</a>";
@@ -2800,6 +2785,8 @@ function sendOrder(d, draft, file) {
         return;
       }
       haptic("success"); toast(r.msg.split("\n")[0]); applyData(r);
+      const no = r.id && findOrder(r.id);   // W3: у клиента есть подарок колеса — сразу карточка с «Выдать?»
+      if (no && wheelGifts(no.phone).length) openCard(r.id);
     },
     fail: m => {
       dialog({ title: "Заказ не создан", html: '<p style="white-space:pre-wrap;">' + esc(m) + "</p>", ok: "Вернуться к заказу", cancel: "Отменить",
@@ -3013,6 +3000,54 @@ function admSite(t) {
   const txt = { sync: "Отправить каталог и статьи на сайт сейчас?", testart: "Добавить тестовую статью со всей разметкой? Только DEV, очистка «Запуск» её удалит." }[t];
   askConfirm(txt, () => { toast("Выполняю — ответ придёт сюда, можно работать дальше"); enqueue({ label: "Сайт: " + (t === "sync" ? "отправка" : "тестовая статья"), fn: "adminSite", args: [S.token, t], noShift: true, ok: done }); }, "Да");
 }
+// ---------- Колесо подарков (W3): выключатель, ручные коды, отзыв, отчёт, обмен с сайтом ----------
+function openWheelAdm() {
+  S.admSec = "wheel"; S.admForm = true;
+  byId("admTitle").textContent = "Колесо"; byId("admBody").innerHTML = "";
+  openModal("admM");
+  call("adminWheel", [S.token, "status"], d => { S.wheelAdm = d; S.wheelNew = null; renderWheelAdm(); }, "Смотрим колесо…");
+}
+function renderWheelAdm() {
+  const d = S.wheelAdm, c = d.counts, L = d.last;
+  let h = '<label class="opt"><input type="checkbox" id="whOn"' + (d.on ? " checked" : "") + ' onchange="wheelToggle()">Колесо работает</label>' +
+    '<p class="muted small">Код получает выданный или доставленный заказ от ' + money(d.min) + " (товары без доставки). Код действует " + d.days + " дн., подарок " + d.giftDays +
+    " дн. Сумма и сроки — Админ → Параметры, призы — лист «Колесо_Призы».</p>";
+  if (d.errs.length) h += '<div class="warn">В листе «Колесо_Призы» ошибки, призы на сайт не уходят:<br>' + d.errs.map(esc).join("<br>") + "</div>";
+  h += '<div class="sub">Последний обмен с сайтом</div><p class="small" style="white-space:pre-wrap;">' + (L ? esc(L.at) + (L.ok ? " — готово. " : " — ошибка. ") + esc(L.text) + (L.ms ? " Фоновый обмен занял " + String(Math.round(L.ms / 100) / 10).replace(".", ",") + " с." : "") : "Обмена ещё не было.") + "</p>" +
+    btnGroup([btnH("Обменяться сейчас", "wheelAct('send')", "btn-soft")]);
+  h += '<div class="card"><h3>Создать коды</h3><div class="row"><div><label class="lbl">Сколько, 1–50</label><input id="whN" type="number" inputmode="numeric" value="1"></div>' +
+    '<div><label class="lbl">Срок, дней</label><input id="whD" type="number" inputmode="numeric" value="' + d.days + '"></div></div>' +
+    '<label class="lbl">Комментарий</label><input id="whNote" placeholder="Например: акция в зале">' + btnH("Создать коды", "wheelCreate()", "btn-main") +
+    (S.wheelNew ? S.wheelNew.map((x, i) => '<div class="between"><b>' + esc(x.code) + '</b><span class="muted small">до ' + esc(x.until) + "</span></div>" +
+      btnH("Скопировать сообщение", "wheelCopy('n'," + i + ")", "btn-out btn-pill")).join("") : "") + "</div>";
+  h += '<div class="card"><h3>Отчёт</h3>' + kv("Выдано кодов", fmt(c.order + c.manual) + ' <span class="muted small">из заказов ' + c.order + ", ручных " + c.manual + "</span>") +
+    kv("Прокручено", fmt(c.spun)) + kv("Не прокручено", fmt(c.wait)) + kv("Истекло", fmt(c.exp)) + kv("Отозвано", fmt(c.rev)) +
+    kv("Себестоимость выданных подарков", money(d.cost)) + kv("Неверных кодов за сутки", fmt(d.bad24)) + "</div>";
+  if (d.prizes.length) h += '<div class="card"><h3>По призам</h3>' + d.prizes.map(p => kv(p.name, "выпало " + p.won + (p.left === null || p.left === "" ? "" : ", осталось " + p.left) +
+    ' <span class="muted small">выдано ' + p.done + ", ждёт " + p.wait + ", истекло " + p.exp + (p.void ? ", аннулировано " + p.void : "") + "</span>")).join("") + "</div>";
+  h += '<div class="card"><h3>Не прокручены (' + d.unspun.length + ")</h3>" + (d.unspun.length ? d.unspun.map((x, i) => '<div class="line" style="display:block;"><div class="between"><b>' + esc(x.code) +
+    '</b><span class="muted small">' + (x.order ? "заказ #" + esc(x.order) : "ручной") + '</span></div><div class="muted small">выдан ' + esc(x.at) + ", до " + esc(x.until) + (x.note ? " · " + esc(x.note) : "") + "</div>" +
+    btnGroup([btnH("Скопировать сообщение", "wheelCopy('u'," + i + ")", "btn-out btn-pill"), btnH("Отозвать", "wheelRevoke('" + esc(x.code) + "')", "btn-red")]) + "</div>").join("") : '<p class="muted">Нет.</p>') + "</div>";
+  byId("admBody").innerHTML = h;
+}
+function wheelCopy(k, i) { const x = (k === "n" ? S.wheelNew : S.wheelAdm.unspun)[i]; if (!x) return; copyText(x.msg); haptic("success"); toast("Сообщение скопировано"); }
+function wheelDone(r) { if (r.report) S.wheelAdm = r.report; if (r.codes) S.wheelNew = r.codes; if (S.admSec === "wheel") renderWheelAdm(); }
+function wheelToggle() {
+  const on = byId("whOn").checked;
+  byId("whOn").checked = !on;   // галочка меняется, только когда сервер подтвердил
+  askConfirm(on ? "Включить колесо? Выданные и доставленные заказы от " + money(S.wheelAdm.min) + " начнут получать коды." :
+    "Выключить колесо? Новые коды не выдаются, на сайте колесо встанет на паузу, выданные коды не сгорят.",
+    () => call("adminWheel", [S.token, "toggle", { on: on }], r => { showMsg(r.msg); wheelDone(r); }, on ? "Включаем…" : "Выключаем…"), on ? "Включить" : "Выключить", !on);
+}
+function wheelCreate() {
+  const n = Math.floor(num(byId("whN").value));
+  if (!(n >= 1 && n <= 50)) { showMsg("Сколько кодов: от 1 до 50.", true); return; }
+  call("adminWheel", [S.token, "create", { n: n, days: byId("whD").value.trim(), note: byId("whNote").value.trim() }], r => { toast(r.msg); wheelDone(r); }, "Создаём коды…");
+}
+function wheelRevoke(code) {
+  askConfirm("Отозвать код " + code + "? На сайте он перестанет подходить.", () => call("adminWheel", [S.token, "revoke", { code: code }], r => { toast(r.msg); wheelDone(r); }, "Отзываем…"), "Отозвать", true);
+}
+function wheelAct(t) { call("adminWheel", [S.token, t], r => { showMsg(r.msg || "Готово."); wheelDone(r); }, "Обмениваемся с сайтом…"); }
 // ---------- Яндекс Еда (заход E): названия цветов по справочнику, CSV новых позиций, ID из выгрузки ----------
 /** Экран внутри «Площадок»: заголовок, тело, кнопка «Назад» к списку площадок. */
 function edaScreen(title, html) {
@@ -3491,9 +3526,9 @@ function admItem(i) {
   const x = S.adm.items[i];
   S.admForm = true;
   byId("admTitle").textContent = x.name;
-  const st = S.db.stock.find(s => s.id === x.id), ph = st && st.site && st.site.photos && st.site.photos[0];
-  byId("admBody").innerHTML = (ph ? '<img src="' + esc((S.phLocal || {})[ph] || "https://drive.google.com/thumbnail?id=" + encodeURIComponent(ph) + "&sz=w600") +
-      '" alt="Фото: ' + esc(x.name) + '" style="display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:12px;background:var(--line);" onerror="this.remove()">' : "") +
+  const st = S.db.stock.find(s => s.id === x.id), phOn = !!(st && st.site && st.site.photos && x.id);
+  byId("admBody").innerHTML = (phOn ? '<label class="lbl">Фото</label><div id="itPh" data-id="' + esc(x.id) + '"></div>' +
+      '<input type="file" id="itPhF" accept="image/*" multiple style="display:none;" onchange="itPhFiles(this,\'' + esc(x.id) + '\')">' : "") +
     '<label class="lbl">Категория</label><select id="itC">' + optionsHtml(S.adm.lists["КАТЕГОРИИ"].filter(c => c !== "Витрина"), "Выберите") + "</select>" +
     '<label class="lbl">Статус (Отключен — не показывается в заказе)</label><select id="itS"><option>Активен</option><option>Отключен</option></select>' +
     ((S.adm.lists["ГРУППЫ ТОВАРОВ"] || []).length ? '<label class="lbl">Группа в приложении</label><select id="itG"><option value="">Без группы</option>' +
@@ -3505,10 +3540,41 @@ function admItem(i) {
     (x.barcode ? '<div style="background:#fff;border-radius:10px;padding:8px;text-align:center;margin-bottom:12px;">' + ean13Svg(x.barcode, 14).replace("<svg ", "<svg style=\"height:56px\" ") + "</div>" : "") +
     '<p class="muted small">Новые товары заводятся приходом на складе.</p>' + btnGroup([btnH("Сохранить", "admSaveItem(" + i + ")", "btn-main"),
       x.id && S.db.stock.some(s => s.id === x.id) && btnH("Карточка для сайта", "openSiteCard(" + S.db.stock.findIndex(s => s.id === x.id) + ")", "btn-out"),
-      x.id && S.db.stock.some(s => s.id === x.id && s.site && s.site.photos) && btnH("Фото для сайта", "openPhotos('" + esc(x.id) + "')", "btn-out"),
       btnH("Удалить товар", "admDelItem(" + i + ")", "btn-soft"),
       btnH("Назад", "admItemBack()", "btn-soft")]);
   byId("itC").value = x.cat; byId("itS").value = x.status;
+  if (phOn) itPhRender(x.id);
+}
+/** Фото в карточке товара: миниатюры (нажатие — окно фото: порядок, удаление) и «+» сразу в очередь загрузки. */
+function itPhRender(id) {
+  const el = byId("itPh"); if (!el || el.dataset.id !== id) return;
+  const it = phItem(id), L = it && it.site ? it.site.photos || [] : [], mine = S.user ? S.user.name : "";
+  const pend = PHQ.recs.filter(r => r.id === id && r.user === mine), prep = (S.phUp || {})[id] || 0;
+  const src = p => (S.phLocal || {})[p] || "https://drive.google.com/thumbnail?id=" + encodeURIComponent(p) + "&sz=w400";
+  const tiles = L.map((p, k) => '<div class="phT" style="touch-action:auto;cursor:pointer;" onclick="openPhotos(\'' + esc(id) + '\')"><img src="' + esc(src(p)) + '" alt="Фото ' + (k + 1) + '" onerror="this.remove()">' + (k ? "" : '<span class="phCap">Обложка</span>') + "</div>")
+    .concat(pend.map(r => '<div class="phT phP' + (r.st === "err" ? " phBad" : "") + '" style="touch-action:auto;"><img src="' + esc(r.thumb) + '" alt=""><span class="phCap">' + (r.st === "err" ? "Ошибка" : "Загрузка…") + "</span></div>"))
+    .concat(Array.from({ length: prep }, () => '<div class="phT phP" style="touch-action:auto;"><span class="phCap">Сжатие…</span></div>'));
+  if (L.length + pend.length + prep < PH_MAX) tiles.push('<label class="phT phAdd" for="itPhF" aria-label="Добавить фото">+</label>');
+  el.innerHTML = '<div class="phGrid">' + tiles.join("") + "</div>";
+}
+function itPhFiles(inp, id) {
+  let files = Array.from(inp.files || []);
+  inp.value = "";
+  const it = phItem(id); if (!files.length || !it || !S.user) return;
+  const user = S.user.name, room = PH_MAX - (it.site.photos || []).length - PHQ.recs.filter(r => r.id === id && r.user === user).length - ((S.phUp || {})[id] || 0);
+  if (files.length > room) { toast("Можно добавить ещё " + Math.max(0, room) + " фото, у товара не больше " + PH_MAX + "."); files = files.slice(0, Math.max(0, room)); }
+  if (!files.length) return;
+  S.phUp = S.phUp || {}; S.phUp[id] = (S.phUp[id] || 0) + files.length; itPhRender(id);
+  const bt = Date.now(), next = k => {
+    if (k >= files.length) return;
+    sitePhotoPrep(files[k], ph => {
+      S.phUp[id]--;
+      const r = vbPhRecs([ph], id, it.name, user, bt, uuid)[0]; r.seq = bt * 100 + k;
+      PHQ.total++; PHQ.recs.push(r); phqPut(r); phqPump(); itPhRender(id);
+      setTimeout(() => next(k + 1), 50);
+    }, m => { S.phUp[id]--; itPhRender(id); toast(m); haptic("error"); next(k + 1); });
+  };
+  next(0);
 }
 function admSaveItem(i) {
   const x = S.adm.items[i], it = { id: x.id, name: x.name, cat: byId("itC").value, status: byId("itS").value, price: byId("itO").value.trim(), min: byId("itM").value.trim(), barcode: byId("itB").value.trim() };
@@ -3656,6 +3722,7 @@ function openClient(i) {
     h += '<div class="card"><h3>Заказы (' + d.orders.length + ")</h3>" + (d.orders.length ? d.orders.map(o => '<div class="line" style="display:block;' + (findOrder(o.id) ? "cursor:pointer;" : "") + '"' + (findOrder(o.id) ? ' onclick="openCard(\'' + esc(o.id) + '\')"' : "") +
       '><div class="between"><b>#' + esc(o.id) + "</b><span>" + money(o.fact) + '</span></div><div class="muted small">' + esc(o.date) + " · " + esc(o.status) + (o.debt > 0 ? ' · <span class="pay">долг ' + money(o.debt) + "</span>" : "") + "<br>" + esc(o.desc).replace(/\n/g, ", ") + "</div></div>").join("") : '<p class="muted">Нет.</p>') + "</div>";
     if (d.bonusHist.length) h += '<div class="card"><h3>Бонусы</h3>' + d.bonusHist.map(b => kv(b.time + " · " + b.op, (b.sum > 0 ? "+" : "") + fmt(b.sum) + " → " + fmt(b.bal))).join("") + "</div>";
+    if (d.gifts && d.gifts.length) h += '<div class="card"><h3>Подарки</h3>' + d.gifts.map(g => kv(g.prize, (g.until ? "до " + esc(g.until) + " · " : "") + esc(g.status) + (g.order ? " в заказе #" + esc(g.order) : ""))).join("") + "</div>";
     byId("ccBody").innerHTML = h;
     openModal("ccM");
   }, "Открываем клиента…");
@@ -4173,6 +4240,29 @@ function copyText(t) {
   try { document.execCommand("copy"); } catch (e) {}
   ta.remove();
 }
+// ---------- колесо подарков в карточке заказа (W3) ----------
+function wheelOf(id) { const w = S.db.wheel, m = S.more && S.more.wheel; return (w && w.byOrder[id]) || (m && m.byOrder[id]) || null; }
+function wheelGifts(phone) { const w = S.db.wheel; return (w && phone && w.gifts[phone]) || []; }
+function copyWheel(id) { const w = wheelOf(id); if (!w || !w.msg) return; copyText(w.msg); haptic("success"); toast("Сообщение скопировано"); }
+/** «Код колеса» с кнопкой «Скопировать сообщение»; у открытого заказа — «Есть подарок… Выдать?». */
+function wheelCardHtml(o) {
+  let h = "";
+  const w = wheelOf(o.id);
+  if (w) h += kv("Код колеса", esc(w.code) + (w.status === "отозван" ? ' <span class="muted small">(отозван)</span>' : "")) +
+    (w.msg ? btnH("Скопировать сообщение", "copyWheel('" + o.id + "')", "btn-out btn-pill") : "");
+  if (TERMINAL.indexOf(o.status) < 0 && o.phone && (can("order") || can("issue")))
+    wheelGifts(o.phone).filter(g => !(S.giftLater || {})[g.code]).forEach(g => {
+      h += '<div class="card"><p>Есть подарок: <b>' + esc(g.prize) + "</b> до " + esc(g.until) + ". Выдать?</p>" +
+        btnGroup([btnH("Выдать", "giftIssue('" + o.id + "','" + esc(g.code) + "')", "btn-main"), btnH("Не сейчас", "giftLater('" + esc(g.code) + "')", "btn-soft")]) + "</div>";
+    });
+  return h;
+}
+function giftLater(code) { S.giftLater = S.giftLater || {}; S.giftLater[code] = true; if (S.cardId) openCard(S.cardId); }
+function giftIssue(id, code) {
+  if (needShift()) return;
+  enqueue({ label: "Подарок колеса " + code, fn: "wheelGiftIssue", args: [S.token, id, code, uuid()],
+    ok: r => { if (r.kept) showMsg(r.msg); else { haptic("success"); toast(r.msg); } applyData(r); if (S.cardId === id && byId("cardM").classList.contains("on")) openCard(id); } });
+}
 
 // ---------- закупка ----------
 function buyRows() {
@@ -4413,6 +4503,7 @@ document.addEventListener("pointercancel", phDrop);
 function phApply(r) {
   [S.db.stock, S.vitSold || []].forEach(list => list.forEach(x => { if (x.id === r.id && x.site) { x.site.photos = r.photos; x.site.slug = r.slug || x.site.slug; } }));
   if (S.ph && S.ph.id === r.id) phRender();
+  itPhRender(r.id);
   if (byId("tVit").classList.contains("on")) renderVit();
 }
 function phErr(m) { if (byId("phErr")) byId("phErr").textContent = m; haptic("error"); toast(m.length > 80 ? m.slice(0, 77) + "…" : m); }
@@ -4487,21 +4578,24 @@ function phqPump() {
 }
 function phqSend(r) {
   r.st = "run";
-  srv("sitePhotoAdd", [S.token, { id: r.id, photo: { b64: r.b64, mime: r.mime }, requestId: r.rq, seq: r.seq }], res => {
+  srv("sitePhotoAdd", [S.token, { id: r.id, name: r.name, photo: { b64: r.b64, mime: r.mime }, requestId: r.rq, seq: r.seq }], res => {
     PHQ.done++;
     const was = (phItem(r.id) || { site: {} }).site.photos || [], n = (res.photos || []).find(x => was.indexOf(x) < 0);
     if (n) (S.phLocal = S.phLocal || {})[n] = r.thumb;
-    phqDrop(r); phApply(res); phqPump();
+    // ответы двух загрузок приходят в любом порядке: запоздавший (нового нет, фото меньше) список не укорачивает
+    const late = !n && (res.photos || []).length < was.length;
+    phqDrop(r); phApply(late ? Object.assign({}, res, { photos: was }) : res); phqPump();
   }, err => {
     const m = cleanErr(err && err.message ? err.message : err);
     if (isNetErr(m)) { r.st = "wait"; phqBar(); clearTimeout(PHQ.timer); PHQ.timer = setTimeout(phqPump, 15000); return; }   // связи нет — повтор тот же (requestId)
     if (m.indexOf("SESSION_EXPIRED") > -1) { r.st = "wait"; phqBar(); return; }   // уйдёт после входа (phqLoad)
     r.st = "err"; r.err = m; PHQ.total--; phqPut(r);
     if (S.ph && S.ph.id === r.id) { phErr(m); phRender(); }
+    itPhRender(r.id);
     phqPump();
   });
 }
-function phqDrop(r) { PHQ.recs = PHQ.recs.filter(x => x !== r); phqStore(s => s.delete(r.key)); if (S.ph && S.ph.id === r.id) phRender(); }
+function phqDrop(r) { PHQ.recs = PHQ.recs.filter(x => x !== r); phqStore(s => s.delete(r.key)); if (S.ph && S.ph.id === r.id) phRender(); itPhRender(r.id); }
 function phqFind(key) { return PHQ.recs.find(x => x.key === key); }
 function phqRetry(key) { const r = phqFind(key); if (!r || r.st !== "err") return; r.st = "wait"; r.err = ""; PHQ.total++; phqPut(r); phqPump(); if (S.ph) phRender(); }
 function phqCancel(key) { const r = phqFind(key); if (!r || r.st === "run") return; if (r.st === "wait") PHQ.total--; phqDrop(r); phqBar(); }
@@ -4535,13 +4629,13 @@ function openSiteCardIt(it, dr) {
   if (!it || !canCard(it)) return;
   if (!it.site) { showMsg("В «Остатках» ещё нет колонок сайта. Администратору: меню таблицы SAYCRM → «Сайт: добавить колонки».", true); return; }
   if (!it.id) { showMsg("У товара нет ID. Администратору: меню таблицы SAYCRM → «ID товаров: присвоить».", true); return; }
-  const vit = it.cat === VIT, s = it.site, secs = S.db.lists.sections || [], colls = S.db.lists.colls || [], groups = vit ? [] : S.db.lists.groups || [];
+  const vit = it.cat === VIT, s = it.site, secs = S.db.lists.sections || [], colls = S.db.lists.colls || [], groups = S.db.lists.groups || [];
   const val = (k, def) => (dr && dr[k] !== undefined ? dr[k] : def), sec = val("section", s.section), coll = val("collection", s.coll || ""), nPh = (s.photos || []).length, grp = val("group", it.group || "");
   dialog({ title: vit ? "Букет «" + it.name + "»" : it.name,
     html: (s.hasOwnProperty("photos") ? '<button type="button" class="btn-out" onclick="scToPhotos(\'' + esc(it.id) + '\')">Фото для сайта' + (nPh ? " (" + nPh + ")" : ": нет, товар не на сайте") + "</button>" : "") +
       (vit ? '<label class="lbl">Название</label><input id="scName" maxlength="120" value="' + esc(val("name", it.name)) + '">' : '<p class="muted small">Название складского товара меняется на листе «Остатки».</p>') +
       '<label class="lbl">Цена</label><input id="scPrice" type="number" inputmode="numeric" step="5" value="' + esc(val("price", it.price)) + '" onchange="this.value=ceil5Inp(this.value)">' +
-      (groups.length ? '<label class="lbl">Группа в приложении</label><select id="scGrp"><option value="">Без группы</option>' +
+      (groups.length ? '<label class="lbl">Группа (приложение и фильтр на сайте)</label><select id="scGrp"><option value="">Без группы</option>' +
         groups.map(x => '<option value="' + esc(x) + '"' + (x === grp ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select>" : "") +
       '<label class="lbl">Раздел сайта</label><select id="scSec"><option value="">' + (vit ? "Букеты (по умолчанию)" : "Не на сайте") + "</option>" +
       secs.map(x => '<option value="' + esc(x) + '"' + (x === sec ? " selected" : "") + ">" + esc(x) + "</option>").join("") + "</select>" +
@@ -5057,31 +5151,56 @@ function scanSave() {
 }
 
 // ---------- приход ----------
+// Ревизия SAY 26.11: строки правятся на месте до проведения. Новая строка — сверху, раскрыта, остальные свёрнуты.
+// Пустое место раскрытой строки сворачивает её. Номера накладной нет, внизу комментарий (уходит в «Основание»).
 function openIncome() {
   if (needShift()) return;
-  byId("iSel").innerHTML = '<option value="" hidden>Выберите товар</option><option value="__new__">+ Новый товар…</option>' +
-    S.db.stock.filter(i => i.cat !== VIT).map(i => '<option value="' + esc(i.name) + '">' + esc(i.name) + (i.av < 0 ? " (не хватает " + fmt(-i.av) + ")" : "") + "</option>").join("");
-  byId("iNewCat").innerHTML = optionsHtml((S.db.lists.cats || []).filter(c => c !== VIT), "Выберите категорию");
-  byId("iRaw").value = ""; byId("iRawNote").textContent = ""; S.incRawM = null;
-  onIncSel(); renderInc(); openModal("incM");
+  if (!S.inc.length) S.inc = incAddTop([], incBlank());
+  renderInc(); openModal("incM");
 }
-function onIncSel() {
-  const isNew = byId("iSel").value === "__new__", raw = byId("iRaw").value.trim(), m = S.incRawM;
-  if (isNew && raw && !byId("iNewName").value.trim()) {   // новый товар из строки накладной (P4.8)
-    byId("iNewName").value = invNewName(raw);
-    if (m && m.near && !byId("iNewCat").value) { byId("iNewCat").value = m.near.cat; xsSync(byId("iNewCat")); }
+function incBlank() { return { raw: "", name: "", isNew: false, cat: "", qty: "", price: "", retail: 0, touched: false, open: true, note: "", ph: [], phPrep: 0 }; }
+/** Новая строка — первой и раскрытой, остальные свернуть. */
+function incAddTop(list, line) { list.forEach(l => { l.open = false; }); list.unshift(line); return list; }
+/** Строки перед проведением → список ошибок (пусто — можно проводить). stock — товары склада. */
+function incCheck(lines, stock) {
+  const bad = [], seen = {};
+  lines.forEach((l, k) => {
+    const n = String(l.name || "").trim(), key = n.toLowerCase(), no = (k + 1) + ": ";
+    if (!n) { bad.push(no + (l.isNew ? "впишите название нового товара" : "выберите товар")); return; }
+    if (l.isNew && stock.some(i => i.name.toLowerCase() === key)) bad.push(no + "«" + n + "» уже есть на складе — выберите его из списка");
+    if (l.isNew && !l.cat) bad.push(no + "выберите категорию нового товара");
+    if (seen[key]) bad.push(no + "«" + n + "» уже есть в накладной — поправьте количество в той строке");
+    seen[key] = true;
+    if (!(num(l.qty) > 0)) bad.push(no + "количество больше нуля");
+    if (String(l.price).trim() === "" || num(l.price) < 0) bad.push(no + "впишите себестоимость");
+  });
+  return bad;
+}
+/** «Название у поставщика»: товар подставляется по названию, как в скане (P4.8), если наш ещё не выбран. */
+function incRawSet(i, v) {
+  const l = S.inc[i]; if (!l) return;
+  l.raw = v.trim().replace(/\s+/g, " "); l.note = "";
+  if (l.raw && !l.name) {
+    const m = invMatch(l.raw, S.db.stock.filter(x => x.cat !== VIT));
+    if (m.pack) l.note = "Пачка: в «Кол-во» — сколько стеблей всего, в «Себестоимость» — сумма строки, делённая на стебли. Название не запоминается.";
+    else if (m.name) { l.name = m.name; l.isNew = false; l.touched = false; l.note = m.how === "similar" ? "Подставлено по похожему названию, проверьте" : "Товар подставлен по названию"; }
+    else l.note = m.cands.length ? "Похожие: " + m.cands.join(", ") : "Похожих нет: выберите товар или «+ Новый товар»";
+    if (!m.name && m.near && !l.cat) l.cat = m.near.cat;
   }
-  byId("iNewBox").style.display = isNew ? "block" : "none"; S.incTouched = false; incHint();
+  renderInc();
 }
-/** Строка накладной в ручном приходе: товар по названию у поставщика, как в скане (P4.8). */
-function incRaw() {
-  const raw = byId("iRaw").value.trim(), sel = byId("iSel"), note = byId("iRawNote");
-  note.textContent = ""; S.incRawM = null;
-  if (!raw) return;
-  const m = S.incRawM = invMatch(raw, S.db.stock.filter(x => x.cat !== VIT));
-  if (m.pack) note.textContent = "Пачка: в «Кол-во» впишите, сколько стеблей всего, в «Себестоимость» — сумму строки, делённую на стебли. Название не запоминается.";
-  else if (m.name) { sel.value = m.name; xsSync(sel); onIncSel(); note.textContent = m.how === "similar" ? "Подставлено по похожему названию, проверьте" : "Товар подставлен по названию"; }
-  else note.textContent = m.cands.length ? "Похожие: " + m.cands.join(", ") : "Похожих нет: выберите товар или «+ Новый товар»";
+/** «Наше название»: товар со склада или «+ Новый товар» (название из строки поставщика, его можно поправить). */
+function incPick(i, v) {
+  const l = S.inc[i]; if (!l) return;
+  l.touched = false; l.note = "";
+  if (v === "__new__") { l.isNew = true; l.name = l.raw ? invNewName(l.raw) : ""; if (!l.cat) l.cat = scanDefCat(); }
+  else { l.isNew = false; l.name = v; }
+  renderInc();
+}
+/** Нажатие на раскрытую строку: по полю, кнопке или фото — ничего, по пустому месту — свернуть. */
+function incBg(e, i) {
+  if (e.target.closest("input,select,textarea,button,label,a,img")) return;
+  incToggle(i);
 }
 // Цены как на сервере (Code.js ceil5_, priceGroup_, rrpOf_; Price.js incomeRec_): вверх до 5 ₽, наценка по группам
 function ceil5(x) { const v = Math.round(num(x) * 100) / 100; return v > 0 ? Math.ceil(v / 5 - 1e-9) * 5 : 0; }
@@ -5219,55 +5338,61 @@ function incCard(title, sm, tap, del) {
   return '<div class="card incC' + (sm.flag ? " " + sm.flag : "") + '" onclick="' + tap + '"><div class="between"><b>' + title + "</b>" +
     '<button class="x" onclick="event.stopPropagation();' + del + '" aria-label="Убрать строку">✕</button></div><div class="small' + (sm.bad ? " err" : "") + '">' + txt + "</div></div>";
 }
-function incHint() {
-  const v = byId("iSel").value, isNew = v === "__new__";
-  const q = num(byId("iQty").value), p = num(byId("iPrice").value);
-  if (!v || !(q > 0) || byId("iPrice").value === "") { byId("iHint").textContent = ""; byId("iRetBox").style.display = "none"; return; }
-  const c = incCalc(isNew ? byId("iNewName").value : v, isNew, byId("iNewCat").value, q, p);
-  S.incCalc = c;
-  byId("iHint").textContent = "Сумма строки: " + money(q * p);
-  byId("iRetBox").style.display = "block";
-  if (!S.incTouched) byId("iRetail").value = c.sugg;
-  incMark();
-}
-/** Подсветка: красная — розничная ниже цены этой поставки, жёлтая — ниже рекомендации. */
-function incMark() {
-  const c = S.incCalc, el = byId("iRetail"), note = byId("iRetNote");
-  if (!c) return;
-  const n = incNote(c, num(el.value)), red = n.flag === "red", warn = n.flag === "warn";
-  el.classList.toggle("pr-red", red); el.classList.toggle("pr-warn", warn);
-  note.className = "pr-note pr-pills";
-  note.innerHTML = incPills(n);
-}
-function addIncLine() {
-  const v = byId("iSel").value, isNew = v === "__new__";
-  const name = isNew ? byId("iNewName").value.trim().replace(/\s+/g, " ") : v;
-  const qRaw = byId("iQty").value, pRaw = byId("iPrice").value;
-  const cat = isNew ? byId("iNewCat").value : "", retail = byId("iRetail").value === "" ? 0 : ceil5(byId("iRetail").value);
-  if (!name) { showMsg(isNew ? "Введите название нового товара." : "Выберите товар.", true); return; }
-  if (isNew && S.db.stock.some(i => i.name.toLowerCase() === name.toLowerCase())) { showMsg("«" + name + "» уже есть в списке — выберите его, а не создавайте заново.", true); return; }
-  if (isNew && !cat) { showMsg("Выберите категорию нового товара.", true); return; }
-  if (S.inc.some(l => l.name.toLowerCase() === name.toLowerCase())) { showMsg("«" + name + "» уже в накладной — поправьте количество в строке.", true); return; }
-  S.inc.forEach(l => { l.open = false; });
-  S.inc.push({ name: name, isNew: isNew, cat: cat, qty: qRaw === "" ? "" : num(qRaw), price: pRaw === "" ? "" : num(pRaw), retail: retail, touched: !!S.incTouched, raw: byId("iRaw").value.trim().replace(/\s+/g, " "), open: false });
-  S.incTouched = false; S.incRawM = null; byId("iRawNote").textContent = "";
-  ["iQty", "iPrice", "iNewName", "iRetail", "iRaw"].forEach(id => { byId(id).value = ""; });
-  byId("iSel").value = ""; onIncSel(); renderInc();
-}
+/** «+ Строка» под списком: новая строка сверху. Касание ещё полсекунды не раскрывает строки (на телефоне оно
+ *  доходило до карточки, оказавшейся под пальцем после перерисовки). */
+function addIncLine() { S.incAddAt = Date.now(); incAddTop(S.inc, incBlank()); renderInc(); byId("incM").scrollTop = 0; }
 function removeInc(i) { S.inc.splice(i, 1); renderInc(); }
-function incToggle(i) { const l = S.inc[i]; if (!l) return; l.open = !l.open; renderInc(); }
+function incToggle(i) { const l = S.inc[i]; if (!l || Date.now() - (S.incAddAt || 0) < 500) return; l.open = !l.open; renderInc(); }
 function renderInc() {
-  const title = l => esc(l.name) + (l.isNew ? ' <span class="muted small">(новый)</span>' : "");
-  byId("incL").innerHTML = S.inc.map((l, i) => !l.open ? incCard(title(l), incSum(l, l.name, l.isNew, l.cat), "incToggle(" + i + ")", "removeInc(" + i + ")") :
-    '<div class="card" style="padding:10px;"><div class="between"><b style="cursor:pointer;" onclick="incToggle(' + i + ')">' + title(l) +
-    ' <span class="muted small">свернуть</span></b><button class="x" onclick="removeInc(' + i + ')" aria-label="Убрать">✕</button></div>' + (l.raw ? '<div class="muted small">' + esc(l.raw) + "</div>" : "") + '<div class="row">' +
-    '<input type="number" inputmode="decimal" placeholder="Кол-во" style="margin:6px 0 0;" value="' + (l.qty === "" ? "" : l.qty) + '" oninput="incSet(' + i + ',\'qty\',this.value)">' +
-    '<input type="number" inputmode="decimal" step="0.01" placeholder="Себестоимость" style="margin:6px 0 0;" value="' + (l.price === "" ? "" : l.price) + '" oninput="incSet(' + i + ',\'price\',this.value)"></div>' +
-    '<label class="lbl" style="margin-top:8px;">Розничная цена</label><input id="incR' + i + '" type="number" inputmode="numeric" step="5" style="margin:0 0 8px;" onfocus="kbKeep(this)" value="' + (l.retail || "") + '" onchange="this.value=ceil5Inp(this.value);incSet(' + i + ',\'retail\',this.value)">' +
-    '<p id="incN' + i + '" class="pr-note"></p></div>').join("");
-  S.inc.forEach((l, i) => incLineMark(i));
+  const title = l => (l.name ? esc(l.name) : '<span class="muted">товар не выбран</span>') + (l.isNew ? ' <span class="muted small">(новый)</span>' : "");
+  const stock = S.db.stock.filter(x => x.cat !== VIT), cats = (S.db.lists.cats || []).filter(c => c !== VIT);
+  const opt = (v, t, on) => '<option value="' + esc(v) + '"' + (on ? " selected" : "") + ">" + esc(t) + "</option>";
+  byId("incL").innerHTML = S.inc.map((l, i) => {
+    if (!l.open) return incCard(title(l) + ((l.ph || []).length ? ' <span class="muted small">· фото ' + l.ph.length + "</span>" : ""), incSum(l, l.name, l.isNew, l.cat), "incToggle(" + i + ")", "removeInc(" + i + ")");
+    const it = !l.isNew && l.name ? stockOf(l.name) : null, cat = l.isNew ? l.cat : it ? it.cat : "";
+    const sel = '<option value="" hidden>— выберите —</option>' + opt("__new__", "+ Новый товар…", l.isNew) +
+      stock.map(x => opt(x.name, x.name + (x.av < 0 ? " (не хватает " + fmt(-x.av) + ")" : ""), !l.isNew && x.name === l.name)).join("");
+    const catSel = l.isNew ? '<select onchange="incSet(' + i + ',\'cat\',this.value)"><option value="" hidden>Выберите</option>' + cats.map(c => opt(c, c, c === l.cat)).join("") + "</select>"
+      : '<select disabled>' + opt(cat, cat || "—", true) + "</select>";
+    const ph = (l.ph || []).map((p, k) => '<div class="phT" style="touch-action:auto;"><img src="' + esc(p.thumb) + '" alt="Фото ' + (k + 1) + '"><button type="button" class="phX" onclick="incPhX(' + i + "," + k + ')" aria-label="Убрать фото ' + (k + 1) + '">×</button></div>')
+      .concat(Array.from({ length: l.phPrep || 0 }, () => '<div class="phT phP" style="touch-action:auto;"><span class="phCap">Сжатие…</span></div>'));
+    return '<div class="card incO" style="padding:10px;" onclick="incBg(event,' + i + ')"><div class="between"><span class="muted small">' + (i + 1) + ". " + title(l) + "</span>" +
+      '<button class="x" onclick="removeInc(' + i + ')" aria-label="Убрать строку">✕</button></div>' +
+      '<div class="row scF incTop"><div><label class="lbl">Название у поставщика</label><input value="' + esc(l.raw) + '" placeholder="по желанию" onchange="incRawSet(' + i + ',this.value)"></div>' +
+      '<div><label class="lbl">Наше название</label><select data-search="1" onchange="incPick(' + i + ',this.value)">' + sel + "</select></div></div>" +
+      (l.note ? '<p class="muted small" style="margin:4px 4px 0;">' + esc(l.note) + "</p>" : "") +
+      (l.isNew ? '<input placeholder="Название нового товара" style="margin:8px 0 0;" value="' + esc(l.name) + '" onchange="incSet(' + i + ',\'name\',this.value)">' : "") +
+      '<div class="row scF" style="margin-top:8px;"><div><label class="lbl">Категория</label>' + catSel + "</div>" +
+      '<div><label class="lbl">Кол-во</label><input type="number" inputmode="decimal" value="' + (l.qty === "" ? "" : l.qty) + '" oninput="incSet(' + i + ',\'qty\',this.value)"></div>' +
+      '<div><label class="lbl">Себестоимость</label><input type="number" inputmode="decimal" step="0.01" value="' + (l.price === "" ? "" : l.price) + '" oninput="incSet(' + i + ',\'price\',this.value)"></div></div>' +
+      '<label class="lbl" style="margin-top:8px;">Розничная цена</label><input id="incR' + i + '" type="number" inputmode="numeric" step="5" style="margin:0 0 8px;" onfocus="kbKeep(this)" value="' + (l.retail || "") + '" onchange="this.value=ceil5Inp(this.value);incSet(' + i + ',\'retail\',this.value)">' +
+      '<p id="incN' + i + '" class="pr-note"></p>' +
+      (ph.length ? '<div class="phGrid">' + ph.join("") + "</div>" : "") +
+      ((l.ph || []).length + (l.phPrep || 0) < PH_MAX ? '<label class="btn-soft" for="incPhF' + i + '" style="margin-top:6px;">+ фото</label>' +
+        '<input type="file" id="incPhF' + i + '" accept="image/*" multiple style="display:none;" onchange="incPhFiles(this,' + i + ')">' : "") + "</div>";
+  }).join("");
+  S.inc.forEach((l, i) => { if (l.open) incLineMark(i); });
   incTotal();
 }
+/** «+ фото» в строке: сжимаются сразу (как в форме витрины), уходят в очередь фото после проведения прихода —
+ *  у нового товара до этого нет ID. */
+function incPhFiles(inp, i) {
+  let files = Array.from(inp.files || []);
+  inp.value = "";
+  const l = S.inc[i]; if (!files.length || !l) return;
+  l.ph = l.ph || []; l.phPrep = l.phPrep || 0;
+  const it = !l.isNew && stockOf(l.name), had = it && it.site ? (it.site.photos || []).length : 0, room = PH_MAX - had - l.ph.length - l.phPrep;
+  if (files.length > room) { toast("Можно добавить ещё " + Math.max(0, room) + " фото, у товара не больше " + PH_MAX + "."); files = files.slice(0, Math.max(0, room)); }
+  if (!files.length) return;
+  l.phPrep += files.length; renderInc();
+  const next = k => {
+    if (k >= files.length) return;
+    sitePhotoPrep(files[k], ph => { l.phPrep--; l.ph.push(ph); if (S.inc.indexOf(l) > -1) renderInc(); setTimeout(() => next(k + 1), 50); },
+      m => { l.phPrep--; if (S.inc.indexOf(l) > -1) renderInc(); toast(m); haptic("error"); next(k + 1); });
+  };
+  next(0);
+}
+function incPhX(i, k) { const l = S.inc[i]; if (!l) return; l.ph.splice(k, 1); haptic(); renderInc(); }
 /** Строка накладной: пересчитать РРЦ и предложение (если цену не правили руками), подсветить. */
 function incLineMark(i) {
   const l = S.inc[i];
@@ -5285,24 +5410,36 @@ function retMark(l, el, note, name, isNew, cat) {
 }
 function incSet(i, k, v) {
   if (k === "retail") { S.inc[i].retail = v === "" ? 0 : num(v); S.inc[i].touched = true; }
+  else if (k === "name" || k === "cat") S.inc[i][k] = String(v).trim().replace(/\s+/g, " ");
   else S.inc[i][k] = v === "" ? "" : num(v);
   incLineMark(i); incTotal();
 }
 function incTotal() { byId("iTot").textContent = money(S.inc.reduce((s, l) => s + num(l.qty) * num(l.price), 0)); }
 function submitIncome() {
   if (!S.inc.length) { showMsg("Добавьте хотя бы одну строку накладной.", true); return; }
-  const bad = S.inc.filter(l => !(num(l.qty) > 0) || l.price === "" || num(l.price) < 0);
-  if (bad.length) { showMsg("Впишите количество и цену: " + bad.map(l => l.name).join(", ") + ".", true); return; }
+  const bad = incCheck(S.inc, S.db.stock);
+  if (bad.length) { showMsg("Поправьте строки:\n" + bad.join("\n"), true); return; }
+  if (S.inc.some(l => l.phPrep > 0)) { showMsg("Фото ещё сжимаются, подождите пару секунд.", true); return; }
   const total = S.inc.reduce((s, l) => s + num(l.qty) * num(l.price), 0);
   askConfirm("Провести приход: " + S.inc.length + " поз. на сумму " + money(total) + "?", () => {
-    const lines = S.inc.slice(), inv = byId("iInv").value.trim(), rq = uuid();
-    S.inc = []; byId("iInv").value = ""; renderInc(); closeModal("incM");
-    enqueue({ label: "Приход (" + lines.length + " поз.)", fn: "processStock", args: [S.token, { type: "Приход", requestId: rq, invoice: inv, lines: lines.map(l => Object.assign({}, l, { retail: incOut(l) })),
+    const lines = S.inc.slice(), com = byId("iCom").value.trim(), rq = uuid(), user = S.user.name;
+    S.inc = []; byId("iCom").value = ""; renderInc(); closeModal("incM");
+    enqueue({ label: "Приход (" + lines.length + " поз.)", fn: "processStock", args: [S.token, { type: "Приход", requestId: rq, comment: com,
+      lines: lines.map(l => ({ name: l.name, isNew: l.isNew, cat: l.cat, qty: l.qty, price: l.price, retail: incOut(l) })),
       aliases: lines.filter(l => l.raw && !invParse(l.raw).pack).map(l => ({ raw: l.raw, name: l.name })) }],
-      ok: r => { toast(r.msg); applyData(r); },
+      ok: r => { toast(r.msg); applyData(r, () => {   // фото строк — в очередь фото, когда у товара есть ID
+        const bt = Date.now();
+        lines.forEach((l, n) => {
+          const it = (l.ph || []).length && S.db.stock.find(x => x.name.toLowerCase() === l.name.toLowerCase());
+          if (!it || !it.id) return;
+          const recs = vbPhRecs(l.ph, it.id, it.name, user, bt + n, uuid);
+          PHQ.total += recs.length; recs.forEach(x => { PHQ.recs.push(x); phqPut(x); });
+        });
+        phqPump();
+      }); },
       fail: m => {
         dialog({ title: "Приход не проведён", html: '<p style="white-space:pre-wrap;">' + esc(m) + "</p>", ok: "Открыть накладную", cancel: "Закрыть",
-          onOk: () => () => { S.inc = lines; openIncome(); byId("iInv").value = inv; } });
+          onOk: () => () => { S.inc = lines; openIncome(); byId("iCom").value = com; } });
         return true;
       } });
   }, "Провести");
@@ -5313,6 +5450,7 @@ function openWoff() {
   if (needShift()) return;
   byId("wSel").innerHTML = '<option value="" hidden>Выберите товар</option>' + S.db.stock.filter(i => i.av > 0).map(i =>
     '<option value="' + esc(i.name) + '">' + esc(i.name) + " (свободно " + fmt(i.av) + ")</option>").join("");
+  byId("wSupBox").style.display = S.user.role === R.ADMIN ? "" : "none"; byId("wSup").checked = false;
   openModal("woffM");
 }
 function submitWoff() {
@@ -5322,8 +5460,9 @@ function submitWoff() {
   if (!reason) { showMsg("Укажите причину списания.", true); return; }
   const item = stockOf(name);
   if (item && qty > item.av) { showMsg("Свободно только " + fmt(Math.max(0, item.av)) + ". Товар в резерве списать нельзя — он под заказы.", true); return; }
-  askConfirm("Списать «" + name + "» × " + fmt(qty) + "? Это нельзя отменить.", () => {
-    const file = photoFile("wPhoto"), d = { type: "Списание", requestId: uuid(), name: name, qty: qty, reason: reason, id: (item && item.id) || "" };
+  const sup = S.user.role === R.ADMIN && byId("wSup").checked;
+  askConfirm("Списать «" + name + "» × " + fmt(qty) + (sup ? " за счёт поставщика" : "") + "? Это нельзя отменить.", () => {
+    const file = photoFile("wPhoto"), d = { type: "Списание", requestId: uuid(), name: name, qty: qty, reason: reason, id: (item && item.id) || "", supplier: sup };
     ["wQty", "wReason", "wPhoto"].forEach(id => { byId(id).value = ""; }); closeModal("woffM");
     enqueue({ label: "Списание «" + name + "»", fn: "processStock", args: [S.token, d], prep: photoPrep(file, d, "photo"), ok: r => { toast(r.msg); applyData(r); } });
   }, "Списать", true);
@@ -5637,11 +5776,13 @@ const REPORTS = [
   { id: "cashio", title: "Внесения и изъятия", hint: "касса: размен, закупки", period: true, staff: true, reasons: true },
   { id: "goods", title: "Товары и маржа", hint: "что продаём и сколько зарабатываем", period: true },
   { id: "prices", title: "Закупочные цены", hint: "как менялась цена закупки", period: true, cost: true },
+  { id: "woff", title: "Списания", hint: "брак со склада, за счёт поставщика", period: true, cost: true },
   { id: "debts", title: "Долги", hint: "кто ещё не доплатил", period: false },
   { id: "lost", title: "Отмены и отказы", hint: "причины, судьба товара, кто", period: true },
   { id: "bonus", title: "Бонусы", hint: "начислено, списано, у кого больше", period: true },
   { id: "orders", title: "Заказы: сводная", hint: "сумма, себестоимость, сотрудникам, курьеру", period: true, ofilt: true },
   { id: "profit", title: "Прибыль", hint: "выручка − себестоимость − зарплата − расходы", period: true, cost: true, money: true },
+  { id: "net", title: "Чистая прибыль", hint: "реальные деньги − себестоимость − списания − все расходы", period: true, cost: true },
   { id: "salary", title: "Зарплата", hint: "начислено, выплаты, ведомость", period: true, money: true, sal: true, hidden: true }
 ];
 /**
@@ -5662,7 +5803,8 @@ function admGroups() {
       t("Товары", "категория, розничная цена, минимум", "openAdm('items')", admin), t("Площадки", "Flowwow, Яндекс Еда, Карты, ВК: что готово", "openMarket()", admin),
       t("Сайт", "отправить сейчас, последняя отправка, товары без фото", "openSiteAdm()", admin), t("Перенос старых баз", "клиенты, товары, заказы, прайс из CSV", "openImport()", admin)] },
     { id: "bonus", title: "Клиенты и бонусы", hint: "бонусы одному или всем", items: [
-      t("Бонусы клиента", "начислить или снять одному", "openBonusAdj()", admin), t("Бонусы всем", "подарок к празднику или снять у всех", "bonusAll()", admin)] },
+      t("Бонусы клиента", "начислить или снять одному", "openBonusAdj()", admin), t("Бонусы всем", "подарок к празднику или снять у всех", "bonusAll()", admin),
+      t("Колесо", "коды, призы, отчёт, обмен с сайтом", "openWheelAdm()", admin)] },
     { id: "emps", title: "Сотрудники", hint: "сотрудники, шаблоны должностей", items: [
       t("Сотрудники", "ПИН, должность, галочки прав", "openAdm('emps')", admin), t("Шаблоны должностей", "галочки для новых сотрудников", "openAdm('roles')", admin)] },
     { id: "set", title: "Настройки", hint: "параметры, списки, интеграции, бот", items: [
