@@ -328,6 +328,9 @@ h3{margin:0 0 10px;font-size:12px;font-weight:500;letter-spacing:.6px;text-trans
 .tbl td,.tbl th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl th{color:var(--mut);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
 .tbl td.r,.tbl th.r{text-align:right;white-space:nowrap}
+/* п.7: в отчётах название (первая колонка) остаётся на месте, когда таблицу листают вбок; «Итого» жирным */
+.tbl.rep td:first-child,.tbl.rep th:first-child{position:sticky;left:0;z-index:1;background:var(--card);min-width:110px;box-shadow:1px 0 0 var(--line)}
+.tbl.rep tr.tr-total td{font-weight:700;border-bottom:0;border-top:2px solid var(--line)}
 :root[data-theme="dark"]{--page:#14161a;--bg:#1b1e24;--field:#252932;--line:#313742;--card:#20242c;--ink:#e8e6e2;--txt:#dcdad6;--mut:#9aa0ab;--dark:#e8e6e2;--pay-bg:#3a2317;--ok-bg:#1e3326}
 :root[data-theme="dark"] .nav{background:#20242c}
 :root[data-theme="dark"] #toast,:root[data-theme="dark"] #qBar{color:#14161a}
@@ -690,6 +693,9 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <div class="between" style="margin:10px 0 var(--sp);"><span class="muted">Сумма по ценам</span><b id="pSum">0</b></div>
     <label class="lbl">Цена продажи (товар, без доставки)</label>
     <input type="number" id="oFact" inputmode="decimal" oninput="S.factTouched=true;updDebt()">
+    <!-- п.6 (SAY 27.11): стоимость доставки на виду, заполнять не обязательно: пусто — по зоне или 0 -->
+    <label class="lbl">Стоимость доставки (по желанию)</label>
+    <input type="number" id="oDlv" inputmode="decimal" oninput="updDebt()" placeholder="пусто — по зоне или 0">
     <label class="lbl">Дата и время выдачи</label>
     <input type="date" id="oDay">
     <div class="row">
@@ -707,11 +713,12 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <div id="cResults"></div>
     <label class="lbl">Имя клиента</label>
     <input type="text" id="cName" oninput="syncSelfRec()">
+    <p id="cNameHint" class="muted small" style="margin:6px 4px 0;"></p>
 
     <label class="lbl">Памятные даты (ДД.ММ)</label>
     <div class="row">
-      <input id="cMem1" placeholder="15.05" maxlength="5" inputmode="decimal">
-      <input id="cMem2" placeholder="08.03" maxlength="5" inputmode="decimal">
+      <input id="cMem1" placeholder="15.05" maxlength="5" inputmode="decimal" oninput="dmInput(this, event)">
+      <input id="cMem2" placeholder="08.03" maxlength="5" inputmode="decimal" oninput="dmInput(this, event)">
     </div>
     <hr class="hr">
     <label class="lbl">Как получит</label>
@@ -727,7 +734,6 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
       <textarea id="oAddr" rows="2" placeholder="Улица, дом, квартира, подъезд, этаж"></textarea>
       <div class="row">
         <div id="zoneWrap"><label class="lbl">Зона доставки</label><select id="oZone" onchange="onZone()" style="margin:0 0 12px;"></select></div>
-        <div><label class="lbl">Доставка (клиент платит)</label><input type="number" id="oDlv" inputmode="decimal" oninput="updDebt()" placeholder="0" style="margin:0 0 12px;"></div>
       </div>
     </div>
     <hr class="hr">
@@ -750,7 +756,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <label class="lbl">Комментарий</label>
     <textarea id="oCom" rows="2"></textarea>
     </div>
-    <button class="btn-main" onclick="submitOrder()">Создать заказ</button>
+    <div class="btns"><button class="btn-main" onclick="submitOrder()">Создать заказ</button><button class="btn-out" id="oIssueBtn" onclick="submitOrder(true)">Создать и выдать</button></div>
   </div></div>
 
   <!-- ПРИХОД -->
@@ -1046,7 +1052,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
 <div id="syncBar" role="status">Обновляю данные…</div>
 
 <script>
-const APP_VERSION = "PROD 65 · 27.11.2026";   // doGet подставляет из Version.js (P4.5)
+const APP_VERSION = "PROD 66 · 27.11.2026";   // doGet подставляет из Version.js (P4.5)
 /** Ссылка развёртывания Apps Script (…/exec). Пусто — приложение работает внутри Google как раньше. */
 const API_URL = "https://script.google.com/macros/s/AKfycbwMraVPsYx4oR5FDobQ2ATKKp_tPPf4sRRqLsNnGkd7Jge16QCmTpotNF1JrHPpWiiCDg/exec";
 const R = { ADMIN: "Администратор", MANAGER: "Менеджер", FLORIST: "Флорист", LOGIST: "Логист", COURIER: "Курьер" };
@@ -1104,7 +1110,21 @@ function normPhone(raw) {
   return "+" + d;
 }
 function phoneOk(p) { const n = p.replace(/\D/g, "").length; return n >= 10 && n <= 15; }
-function dmOk(s) { if (!s) return true; const m = /^(\d{1,2})[.\/-](\d{1,2})$/.exec(s); return !!m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12; }
+/** Памятная дата → ДД.ММ (п.5: 15,05, «15 05», 1505 тоже); не похоже на дату — как есть. */
+function dmNorm(s) {
+  s = String(s || "").trim();
+  const m = /^(\d{1,2})\s*[.,\/\s-]\s*(\d{1,2})$/.exec(s) || /^(\d{2})(\d{2})$/.exec(s);
+  return m ? ("0" + m[1]).slice(-2) + "." + ("0" + m[2]).slice(-2) : s;
+}
+function dmOk(s) { if (!s) return true; const m = /^(\d{2})\.(\d{2})$/.exec(dmNorm(s)); return !!m && +m[1] >= 1 && +m[1] <= 31 && +m[2] >= 1 && +m[2] <= 12; }
+/** Ввод памятной даты: запятая или пробел — точка; после двух цифр дня точка сама. Стирание не трогаем. */
+function dmInput(el, e) {
+  if (e && /^delete/.test(e.inputType || "")) return;
+  let v = el.value.replace(/[,\s\/-]/g, ".").replace(/[^\d.]/g, "").replace(/\.+/g, ".");
+  if (/^\d{3,4}$/.test(v)) v = v.slice(0, 2) + "." + v.slice(2);
+  else if (/^\d{2}$/.test(v)) v += ".";
+  el.value = v.slice(0, 5);
+}
 
 // ---------- лоадер, окна, уведомления ----------
 function showLoader(t) {
@@ -1343,13 +1363,14 @@ function srvOnce(fn, args, ok, fail) {
       try { r = JSON.parse(x.text); } catch (e) { r = null; }
       if (!r) {   // пришла страница входа Google или старый код без doPost
         TRANSPORT = "jsonp";
-        jsonp(fn, args, done, e2 => bad({ message: srvHint(x) }));
+        jsonp(fn, args, done, e2 => bad(e2 && e2.server ? e2 : { message: srvHint(x) }));
         return;
       }
       TRANSPORT = "post";
       if (r.ok) done(r.data); else bad({ message: r.error || "Сервер вернул ошибку без описания" });
     })
-    .catch(() => { TRANSPORT = "jsonp"; jsonp(fn, args, done, () => bad({ message: srvHint(null) })); });
+    // п.8 (27.11): ответ сервера по запасному каналу (например, «уже выдан» после потерянного ответа) не выдаём за обрыв
+    .catch(() => { TRANSPORT = "jsonp"; jsonp(fn, args, done, e2 => bad(e2 && e2.server ? e2 : { message: srvHint(null) })); });
 }
 /** Запасной путь: GET со скриптом-ответом (без ограничений браузера на чужие домены). */
 /** Понятная причина, почему сервер не отдал данные. */
@@ -1365,7 +1386,7 @@ function srvHint(x) {
 function jsonp(fn, args, ok, fail) {
   const cb = "cb" + Date.now().toString(36) + Math.floor(Math.random() * 1e6);
   const t = setTimeout(() => { delete window[cb]; sc.remove(); fail({ message: "Сервер молчит дольше 30 секунд. Проверьте доступ «Все» в развёртывании." }); }, 30000);
-  window[cb] = r => { clearTimeout(t); delete window[cb]; sc.remove(); if (r && r.ok) ok(r.data); else fail({ message: (r && r.error) || "Ошибка" }); };
+  window[cb] = r => { clearTimeout(t); delete window[cb]; sc.remove(); if (r && r.ok) ok(r.data); else fail({ message: (r && r.error) || "Ошибка", server: true }); };
   const sc = document.createElement("script");
   sc.src = API_URL + "?callback=" + cb + "&fn=" + encodeURIComponent(fn) + "&args=" + encodeURIComponent(JSON.stringify(args));
   sc.onerror = () => { clearTimeout(t); delete window[cb]; sc.remove(); fail({ message: srvHint(null) }); };
@@ -1493,7 +1514,7 @@ function qRetryLater() {
 window.addEventListener("online", () => { if (Q.jobs.length) { Q.offline = false; updQ(); runQ(); } });
 window.addEventListener("offline", () => { Q.offline = true; updQ(); });
 /** Записи, которые сервер узнаёт по requestId (dedupePut_ / onceRq_): после обрыва можно спросить opStatus, прошла ли. */
-const RQ_SAFE = ["createOrder", "processStock", "addPayment", "refundOverpay", "editOrderItems", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll", "wheelGiftIssue"];
+const RQ_SAFE = ["createOrder", "updateOrderStatus","processStock", "addPayment", "refundOverpay", "editOrderItems", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll", "wheelGiftIssue"];
 /** requestId действия: поле requestId в объекте или строка вида uuid() среди аргументов. Пусто — проверить нельзя. */
 function jobRq(j) {
   if (RQ_SAFE.indexOf(j.fn) < 0) return "";
@@ -2197,6 +2218,7 @@ function initSwipe(boxId) {
 function doStatus(id, to, extra, photoInput, keepOpen) {
   if (needShift()) return;
   extra = extra || {};
+  extra.requestId = extra.requestId || uuid();   // п.8: после обрыва приложение спросит opStatus, а не покажет «могло не сохраниться»
   const key = id + "→" + to;
   if (Q.jobs.some(j => j.key === key)) { toast("Уже отправлено, ждём сервер"); return; }
   const file = photoFile(photoInput);
@@ -2442,6 +2464,7 @@ function openOrderForm() {
   zSel.value = zKeep;
   if (!S.dlv) setDlv("Самовывоз");
   byId("oPrep").disabled = !can("pay"); byId("oPay").disabled = !can("pay");
+  byId("oIssueBtn").hidden = !(can("build") && can("issue"));   // п.2: те же права, что у сборки и выдачи
   renderCart();
   openModal("orderM");
   byId("oUpd").textContent = "";
@@ -2492,30 +2515,37 @@ function onZone() {
   if (z) { byId("oDlv").value = z.price || ""; toast("Доставка по зоне «" + z.name + "»: " + money(z.price)); }
   updDebt();
 }
-/** Доставка, которую платит клиент (самовывоз — 0). */
-function dlvFee() { return S.dlv === "Самовывоз" ? 0 : Math.max(0, num(byId("oDlv").value)); }
+/** Доставка, которую платит клиент (самовывоз — 0; пустое поле — цена зоны или 0). */
+function dlvFee() {
+  if (S.dlv === "Самовывоз") return 0;
+  const v = byId("oDlv").value, z = (S.db.zones || []).find(x => x.name === byId("oZone").value);
+  return Math.max(0, v === "" ? num(z && z.price) : num(v));
+}
 const PHONE_HINT = "Полный номер с кодом страны (+79161234567, +375291234567, +77011234567) или 4 последние цифры (4567) — клиент ищется сам.";
 let phoneTimer = null;
 function onPhoneInput() {
   const raw = byId("cPhone").value.trim(), p = normPhone(raw), hint = byId("cPhoneHint"), digits = raw.replace(/\D/g, "");
   syncSelfRec();
   clearTimeout(phoneTimer);
-  if (!raw) { hint.textContent = PHONE_HINT; byId("cResults").innerHTML = ""; S.lastQ = ""; return; }
+  if (!raw) { hint.textContent = PHONE_HINT; byId("cResults").innerHTML = ""; byId("cNameHint").textContent = ""; S.lastQ = ""; return; }
   const last4 = raw.charAt(0) !== "+" && digits.length === 4;
-  const full = digits.length >= 10 && phoneOk(p);
-  hint.textContent = last4 ? "Ищем по последним цифрам…" : (digits.length < 10 ? PHONE_HINT : (full ? "Сохранится как " + p : "Сохранится как " + p + " — проверьте количество цифр."));
+  const ru11 = raw.charAt(0) !== "+" && /^[78]/.test(digits) && digits.length < 11;   // п.4: 8989… — ждём 11-ю цифру, потом +7
+  const full = digits.length >= 10 && phoneOk(p) && !ru11;
+  hint.textContent = last4 ? "Ищем по последним цифрам…" : (digits.length < 10 || ru11 ? PHONE_HINT : (full ? "Сохранится как " + p : "Сохранится как " + p + " — проверьте количество цифр."));
   if (last4 || full) {
     const q = last4 ? digits : p;
-    if (q !== S.lastQ) { byId("cResults").innerHTML = ""; S.lastQ = ""; }   // прежний выбор к новым цифрам не относится
+    if (q !== S.lastQ) { byId("cResults").innerHTML = ""; byId("cNameHint").textContent = ""; S.lastQ = ""; }   // прежний выбор к новым цифрам не относится
     phoneTimer = setTimeout(() => { if (q !== S.lastQ) findClient(q, full); }, 700);
   }
 }
-/** Поиск клиента (сам, после паузы в наборе). full — введён полный номер. */
+/** Поиск клиента (сам, после паузы в наборе). full — введён полный номер. п.4: без окна загрузки — имя можно вводить. */
 function findClient(q, full) {
-  if (S.busy) { phoneTimer = setTimeout(() => findClient(q, full), 700); return; }   // идёт другой запрос — повторим
   S.lastQ = q;
   const hint = byId("cPhoneHint");
-  call("searchClient", [S.token, q], list => {
+  if (full) hint.textContent = "Ищем клиента…";
+  srv("searchClient", [S.token, q], list => {
+    if (S.lastQ !== q) return;   // пока искали, номер изменили — ответ уже не к месту
+    if (full) hint.textContent = "Сохранится как " + q;
     const box = byId("cResults");
     S.found = list;
     if (!full) hint.textContent = list.length ? "Найдено по последним цифрам: " + list.length + "." : PHONE_HINT;
@@ -2524,12 +2554,14 @@ function findClient(q, full) {
     box.innerHTML = '<p class="muted small">Найдено: ' + list.length + ". Выберите клиента:</p>" + list.map((c, i) =>
       '<div class="pick" onclick="pickClient(' + i + ')"><b>' + esc(c.phone) + "</b> · " + esc(c.name) + '<br><span class="muted small">заказов: ' + fmt(c.orders) + " · бонусы: " + fmt(c.bonus) +
       (c.mem1 ? " · даты: " + esc(c.mem1) + (c.mem2 ? ", " + esc(c.mem2) : "") : "") + "</span></div>").join("");
-  }, "Ищем клиента…", () => { S.lastQ = ""; hint.textContent = PHONE_HINT; });   // ошибка: те же цифры можно искать снова
+  }, () => { if (S.lastQ !== q) return; S.lastQ = ""; hint.textContent = PHONE_HINT; });   // ошибка: те же цифры можно искать снова
 }
 function pickClient(i) {
   const c = S.found[i]; if (!c) return;
   S.lastQ = c.phone;
-  byId("cPhone").value = c.phone; byId("cName").value = c.name; byId("cMem1").value = c.mem1 || ""; byId("cMem2").value = c.mem2 || "";
+  byId("cPhone").value = c.phone;
+  byId("cName").value = c.name; byId("cNameHint").textContent = "Найден клиент: " + c.name;   // п.4: имя из базы, свою правку сотрудник сделает после
+  byId("cMem1").value = c.mem1 || ""; byId("cMem2").value = c.mem2 || "";
   byId("cResults").innerHTML = '<p class="small" style="color:var(--ok);">Выбран клиент: ' + esc(c.name) + " · заказов " + fmt(c.orders) + " · бонусов " + fmt(c.bonus) + "</p>";
   byId("cPhoneHint").textContent = "Сохранится как " + c.phone;
   setRegular(c.orders > 0);
@@ -2720,7 +2752,7 @@ function resetOrderForm() {
   ["cPhone", "cName", "cMem1", "cMem2", "oDay", "oHour", "oMin", "oRec", "oAddr", "oFact", "oPrep", "oPay", "oCom", "oBonus", "oDisc", "oZone", "oDlv"].forEach(id => { byId(id).value = ""; });
   showBonus(null);
   setDlv("Самовывоз");
-  byId("oPhoto").value = ""; byId("cResults").innerHTML = ""; byId("selfRec").checked = false; S.autoSrc = false; S.lastQ = ""; onPhoneInput();
+  byId("oPhoto").value = ""; byId("cResults").innerHTML = ""; byId("selfRec").checked = false; S.autoSrc = false; S.lastQ = ""; byId("cNameHint").textContent = ""; onPhoneInput();
   S.cart = []; S.factTouched = false; S.reqOrder = null; renderCart();
   orderOpt(false);
 }
@@ -2730,15 +2762,20 @@ function orderOpt(show) {
   box.hidden = !on;
   byId("optBtn").textContent = "По желанию: клиент, доставка, оплата " + (on ? "▴" : "▾");
 }
-function submitOrder() {
+/** issue — «Создать и выдать» (п.2, SAY 27.11): самовывоз, заказ вносят после продажи; пустая дата — сейчас. */
+function submitOrder(issue) {
   if (!S.cart.length) { showMsg("Добавьте в заказ хотя бы одну позицию.", true); return; }
-  const day = byId("oDay").value, hh = byId("oHour").value, mm = byId("oMin").value;
+  if (issue && S.dlv !== "Самовывоз") { showMsg("«Создать и выдать» — только для самовывоза. Для доставки нажмите «Создать заказ».", true); return; }
+  const now = new Date(), p2 = x => ("0" + x).slice(-2), dayEmpty = !byId("oDay").value && !byId("oHour").value && !byId("oMin").value;
+  const day = issue && dayEmpty ? now.getFullYear() + "-" + p2(now.getMonth() + 1) + "-" + p2(now.getDate()) : byId("oDay").value;
+  const hh = issue && dayEmpty ? p2(now.getHours()) : byId("oHour").value, mm = issue && dayEmpty ? p2(now.getMinutes()) : byId("oMin").value;
   if (!day || !hh || !mm) { showMsg("Выберите дату, часы и минуты выдачи.", true); return; }
   if (S.db.cfg.srcRequired && !byId("oSrc").value) { showMsg("Выберите «Источник»: откуда клиент узнал о нас.", true); return; }
+  if (S.dlv === "Самовывоз" && num(byId("oDlv").value) > 0) { orderOpt(true); showMsg("Указана стоимость доставки, а выбран «Самовывоз». Выберите «Доставка» в «Как получит» или очистите поле.", true); return; }
   if (S.dlv !== "Самовывоз" && !byId("oAddr").value.trim()) { orderOpt(true); showMsg("Укажите адрес доставки или выберите «Самовывоз».", true); return; }
   const rawPhone = byId("cPhone").value.trim(), phone = normPhone(rawPhone);
   if (rawPhone && !phoneOk(phone)) { showMsg("Проверьте телефон: " + phone + ". Нужен полный номер с кодом страны, например +79161234567. Если искали по 4 цифрам — выберите клиента из списка.", true); return; }
-  const m1 = byId("cMem1").value.trim(), m2 = byId("cMem2").value.trim();
+  const m1 = dmNorm(byId("cMem1").value), m2 = dmNorm(byId("cMem2").value);
   if (!dmOk(m1) || !dmOk(m2)) { showMsg("Памятная дата — в формате ДД.ММ, например 15.05.", true); return; }
   const factRaw = byId("oFact").value, goods = factRaw === "" ? cartSum() : num(factRaw), prep = num(byId("oPrep").value);
   if (goods < 0 || prep < 0 || num(byId("oDlv").value) < 0) { showMsg("Суммы не могут быть отрицательными.", true); return; }
@@ -2755,10 +2792,17 @@ function submitOrder() {
     zone: S.dlv === "Самовывоз" ? "" : byId("oZone").value, dlvClient: dlvC,
     items: S.cart.map(c => ({ name: c.name, qty: c.qty, id: c.id || "" })), fact: factRaw === "" ? "" : goods, prepay: prep,
     payMethod: byId("oPay").value, comment: byId("oCom").value.trim() };
-  const draft = saveDraft(), file = photoFile("oPhoto");
-  resetOrderForm(); closeModal("orderM");
-  toast("Заказ отправлен — можно оформлять следующий");
-  sendOrder(d, draft, file);
+  const go = () => {
+    const draft = saveDraft(), file = photoFile("oPhoto");
+    resetOrderForm(); closeModal("orderM");
+    toast(issue ? "Заказ отправлен, выдаём" : "Заказ отправлен — можно оформлять следующий");
+    sendOrder(d, draft, file);
+  };
+  if (!issue) { go(); return; }
+  const debt = Math.round((fact - prep - bonus) * 100) / 100;   // выдача — только без долга, как обычная
+  if (debt <= 0) { d.issueNow = { payments: [] }; go(); return; }
+  if (!can("pay")) { showMsg("Взять с клиента " + money(debt) + ". У вас нет права принимать оплату — позовите сотрудника, который может.", true); return; }
+  payDialog({ id: "новый", status: "", debt: debt }, true, pays => { d.issueNow = { payments: pays }; go(); });
 }
 /** Черновик формы — чтобы вернуть его, если сервер откажет. */
 function saveDraft() {
@@ -2782,6 +2826,11 @@ function sendOrder(d, draft, file) {
         dialog({ title: "Товара не хватает", html: '<p style="white-space:pre-wrap;">' + esc(txt) + "\n\nОформить заказ под поставку? Товар зарезервируется, «Собран» — после прихода.</p>",
           ok: "Оформить под поставку", cancel: "Вернуться к заказу",
           onOk: () => () => { d.allowShortage = true; sendOrder(d, draft, null); }, onCancel: () => restoreDraft(draft) });
+        return;
+      }
+      if (d.issueNow) {   // п.2–3: сразу карточка созданного заказа — там код колеса и кнопки отправки
+        if (r.notIssued) showMsg(r.msg, true); else { haptic("success"); toast(r.msg); }
+        applyData(r, () => { if (r.id) openCard(r.id); });
         return;
       }
       haptic("success"); toast(r.msg.split("\n")[0]); applyData(r);
@@ -3746,8 +3795,8 @@ function openClient(i) {
     byId("ccTitle").textContent = d.name;
     let h = '<div class="card">' + kv("Телефон", esc(d.phone)) + kv("Бонусов", fmt(d.bonus)) + kv("Покупок на", money(d.total)) + kv("Заказов", fmt(d.count)) + kv("Средний чек", money(d.avg)) + kv("Последний заказ", esc(d.last)) + "</div>";
     if (d.phone) h += btnGroup([btnH("Написать про бонусы", "writeClientBonus()", "btn-main")]);
-    if (can("order")) h += '<div class="card"><h3>Данные</h3><label class="lbl">Имя</label><input id="ccN" value="' + esc(d.name) + '"><div class="row"><div><label class="lbl">Памятная дата</label><input id="ccM1" maxlength="5" value="' + esc(d.mem1) +
-      '"></div><div><label class="lbl">Ещё одна</label><input id="ccM2" maxlength="5" value="' + esc(d.mem2) + '"></div></div>' + btnH("Сохранить", "saveClientUi()", "btn-main") + "</div>";
+    if (can("order")) h += '<div class="card"><h3>Данные</h3><label class="lbl">Имя</label><input id="ccN" value="' + esc(d.name) + '"><div class="row"><div><label class="lbl">Памятная дата</label><input id="ccM1" maxlength="5" inputmode="decimal" placeholder="15.05" oninput="dmInput(this, event)" value="' + esc(d.mem1) +
+      '"></div><div><label class="lbl">Ещё одна</label><input id="ccM2" maxlength="5" inputmode="decimal" placeholder="08.03" oninput="dmInput(this, event)" value="' + esc(d.mem2) + '"></div></div>' + btnH("Сохранить", "saveClientUi()", "btn-main") + "</div>";
     h += '<div class="card"><h3>Заказы (' + d.orders.length + ")</h3>" + (d.orders.length ? d.orders.map(o => '<div class="line" style="display:block;' + (findOrder(o.id) ? "cursor:pointer;" : "") + '"' + (findOrder(o.id) ? ' onclick="openCard(\'' + esc(o.id) + '\')"' : "") +
       '><div class="between"><b>#' + esc(o.id) + "</b><span>" + money(o.fact) + '</span></div><div class="muted small">' + esc(o.date) + " · " + esc(o.status) + (o.debt > 0 ? ' · <span class="pay">долг ' + money(o.debt) + "</span>" : "") + "<br>" + esc(o.desc).replace(/\n/g, ", ") + "</div></div>").join("") : '<p class="muted">Нет.</p>') + "</div>";
     if (d.bonusHist.length) h += '<div class="card"><h3>Бонусы</h3>' + d.bonusHist.map(b => kv(b.time + " · " + b.op, (b.sum > 0 ? "+" : "") + fmt(b.sum) + " → " + fmt(b.bal))).join("") + "</div>";
@@ -3758,7 +3807,7 @@ function openClient(i) {
 }
 function saveClientUi() {
   if (needShift()) return;
-  const m1 = byId("ccM1").value.trim(), m2 = byId("ccM2").value.trim();
+  const m1 = dmNorm(byId("ccM1").value), m2 = dmNorm(byId("ccM2").value);
   if (!dmOk(m1) || !dmOk(m2)) { showMsg("Памятная дата — ДД.ММ, например 15.05.", true); return; }
   byId("ccTitle").textContent = byId("ccN").value.trim();
   enqueue({ label: "Клиент " + S.cl.phone, fn: "saveClient", args: [S.token, S.cl.phone, { name: byId("ccN").value.trim(), mem1: m1, mem2: m2 }], ok: r => toast(r.msg) });
@@ -3897,10 +3946,15 @@ function renderClosed() {
   const arch = (S.clArch || []).filter(o => !list.some(x => x.id === o.id) && hit(o));
   S.clArchShown = arch;
   const card = (o, js) => '<div class="card tap closed" onclick="' + js + '"><div class="between"><b>#' + esc(o.id) + '</b><span class="' + stClass(o.status) + '">' + esc(o.status) +
-    '</span></div><div class="between"><span>' + esc(o.client) + "</span><b>" + money(o.fact) + '</b></div><div class="muted small">' + esc(o.date) + (o.archived ? " · архив" : "") + "</div></div>";
+    "</span></div>" + (itemsShort(o) ? '<div class="small">' + esc(itemsShort(o)) + "</div>" : "") + '<div class="between"><span>' + esc(o.client) + "</span><b>" + money(o.fact) + '</b></div><div class="muted small">' + esc(o.date) + (o.archived ? " · архив" : "") + "</div></div>";
   byId("closedList").innerHTML = (list.length || arch.length)
     ? '<p class="muted small">Найдено: ' + (list.length + arch.length) + "</p>" + list.map(o => card(o, "openClosedCard('" + esc(o.id) + "')")).join("") + arch.map((o, i) => card(o, "openArchObj(S.clArchShown[" + i + "])")).join("")
     : '<p class="muted" style="text-align:center;">Закрытых заказов ' + (S.clDate ? "за " + esc(S.clDate) : "") + " нет.</p>";
+}
+/** Краткий состав для списка: «Роза ×5, Эвкалипт ×3 и ещё 2». */
+function itemsShort(o) {
+  const L = o.items || [];
+  return L.slice(0, 2).map(x => x.name + " ×" + fmt(x.qty)).join(", ") + (L.length > 2 ? " и ещё " + (L.length - 2) : "");
 }
 /** Карточка из «Закрытых»: после закрытия карточки вернёмся в список. */
 function openClosedCard(id) { S.backToClosed = true; byId("closedM").classList.remove("on"); openCard(id); }
@@ -4272,13 +4326,35 @@ function copyText(t) {
 // ---------- колесо подарков в карточке заказа (W3) ----------
 function wheelOf(id) { const w = S.db.wheel, m = S.more && S.more.wheel; return (w && w.byOrder[id]) || (m && m.byOrder[id]) || null; }
 function wheelGifts(phone) { const w = S.db.wheel; return (w && phone && w.gifts[phone]) || []; }
-function copyWheel(id) { const w = wheelOf(id); if (!w || !w.msg) return; copyText(w.msg); haptic("success"); toast("Сообщение скопировано"); }
+/** Ссылка наружу: в Telegram Mini App — через Telegram.WebApp (t.me — внутри Telegram), иначе новое окно. */
+function openExt(url) {
+  if (tg && tg.openTelegramLink && /^https:\/\/t\.me\//.test(url)) tg.openTelegramLink(url);
+  else if (tg && tg.openLink) tg.openLink(url);
+  else window.open(url, "_blank");
+}
+/**
+ * п.3 (SAY 27.11): сообщение с кодом колеса клиенту. WhatsApp — чат по номеру с текстом (без номера — выбор чата).
+ * Telegram по номеру текст не принимает: текст в буфер и чат t.me/+номер; без номера — выбор чата с текстом.
+ * У MAX ссылки на чат по номеру нет: текст в буфер и открываем MAX.
+ */
+function shareWheel(id, ch) {
+  const w = wheelOf(id); if (!w || !w.msg) return;
+  const txt = w.msg, d = normPhone((S.wPhone || {})[id] || "").replace(/\D/g, "");
+  if (ch === "copy") { copyText(txt); haptic("success"); toast("Сообщение скопировано"); return; }
+  if (ch === "wa") { openExt("https://wa.me/" + d + "?text=" + encodeURIComponent(txt)); return; }
+  copyText(txt);
+  if (ch === "tg" && d) { toast("Текст скопирован — вставьте в чат"); openExt("https://t.me/+" + d); }
+  else if (ch === "tg") openExt("https://t.me/share/url?url=&text=" + encodeURIComponent(txt));
+  else { toast("Текст скопирован — найдите клиента в MAX по номеру и вставьте"); openExt("https://max.ru/"); }
+}
 /** «Код колеса» с кнопкой «Скопировать сообщение»; у открытого заказа — «Есть подарок… Выдать?». */
 function wheelCardHtml(o) {
   let h = "";
   const w = wheelOf(o.id);
+  S.wPhone = S.wPhone || {}; S.wPhone[o.id] = o.phone || "";
+  const sh = (t, ch) => btnH(t, "shareWheel('" + o.id + "','" + ch + "')", "btn-out btn-pill");
   if (w) h += kv("Код колеса", esc(w.code) + (w.status === "отозван" ? ' <span class="muted small">(отозван)</span>' : "")) +
-    (w.msg ? btnH("Скопировать сообщение", "copyWheel('" + o.id + "')", "btn-out btn-pill") : "");
+    (w.msg ? btnGroup([sh("Telegram", "tg"), sh("WhatsApp", "wa"), sh("MAX", "max"), sh("Копировать", "copy")]) : "");
   if (TERMINAL.indexOf(o.status) < 0 && o.phone && (can("order") || can("issue")))
     wheelGifts(o.phone).filter(g => !(S.giftLater || {})[g.code]).forEach(g => {
       h += '<div class="card"><p>Есть подарок: <b>' + esc(g.prize) + "</b> до " + esc(g.until) + ". Выдать?</p>" +
@@ -5947,6 +6023,26 @@ function repQuiet() {
   const id = S.rep.id;
   srv("getReport", [S.token, id, repOpts()], rep => { if (S.rep && S.rep.id === id && byId("rvM").classList.contains("on")) showReport(rep); }, () => {});
 }
+/**
+ * п.7 (SAY 27.11): строка «Итого» таблицы отчёта. Складываются деньги (кроме средних, мин., макс., первой и последней цены)
+ * и «Заказов»/«Сколько»/«Бонусов»; «Маржа %» — от итогов маржи и выручки. Меньше двух строк и сравнение периодов — без итога.
+ */
+function repTotal(t) {
+  if (!t || !t.rows || t.rows.length < 2 || /^Сравнение/.test(t.title || "")) return null;
+  const sum = i => Math.round(t.rows.reduce((a, r) => a + (parseFloat(r[i]) || 0), 0) * 100) / 100;
+  const idx = h => t.cols.findIndex(c => c.h === h);
+  const out = t.cols.map((c, i) => {
+    if (i === 0) return "Итого";
+    if (c.t === "money") return /Средн|Мин\.|Макс\.|Первая|Последняя/.test(c.h) ? "" : sum(i);
+    if (c.t === "num") return /^(Заказов|Сколько|Бонусов)$/.test(c.h) ? sum(i) : "";
+    if (c.t === "pct" && c.h === "Маржа %" && idx("Маржа") > -1 && idx("Выручка") > -1) {
+      const rev = sum(idx("Выручка"));
+      return rev ? Math.round(sum(idx("Маржа")) / rev * 1000) / 10 : "";
+    }
+    return "";
+  });
+  return out.some((v, i) => i && v !== "") ? out : null;
+}
 function showReport(rep) {
     S.repData = rep;
     let h = '<p class="muted small">' + esc(rep.period) + "</p>";
@@ -5955,9 +6051,11 @@ function showReport(rep) {
     (rep.cards || []).forEach(c => { h += '<div class="card"><h3>' + esc(c.title) + "</h3>" + c.kv.map(x => kv(x[0], repVal(x[1], x[2]))).join("") + "</div>"; });
     (rep.tables || []).forEach((t, ti) => {
       const click = rep.id === "salary" && ti === 0;   // строка сотрудника → расшифровка
-      h += '<div class="card"><h3>' + esc(t.title) + (click ? ' <span class="muted small" style="text-transform:none;">— нажмите на сотрудника</span>' : "") + "</h3>" + (t.rows.length ? '<div style="overflow-x:auto;"><table class="tbl"><tr>' +
+      const tot = repTotal(t);
+      h += '<div class="card"><h3>' + esc(t.title) + (click ? ' <span class="muted small" style="text-transform:none;">— нажмите на сотрудника</span>' : "") + "</h3>" + (t.rows.length ? '<div style="overflow-x:auto;"><table class="tbl rep"><tr>' +
         t.cols.map(c => "<th" + (c.t !== "text" ? ' class="r"' : "") + ">" + esc(c.h) + "</th>").join("") + "</tr>" +
         t.rows.map((r, ri) => "<tr" + (click ? ' class="tr-click" onclick="salDetail(' + ri + ')"' : "") + ">" + r.map((v, i) => "<td" + (t.cols[i].t !== "text" ? ' class="r"' : "") + ">" + repVal(v, t.cols[i].t) + "</td>").join("") + "</tr>").join("") +
+        (tot ? '<tr class="tr-total">' + tot.map((v, i) => "<td" + (i && t.cols[i].t !== "text" ? ' class="r"' : "") + ">" + (v === "" ? "" : i ? repVal(v, t.cols[i].t) : esc(v)) + "</td>").join("") + "</tr>" : "") +
         "</table></div>" : '<p class="muted">Нет данных.</p>') + "</div>";
     });
     if (rep.note) h += '<p class="muted small">' + esc(rep.note) + "</p>";
