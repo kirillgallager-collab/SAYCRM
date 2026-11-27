@@ -409,6 +409,7 @@ button{width:100%;padding:14px;border-radius:var(--r-btn);border:none;font-weigh
 .btn-main,.btn-soft,.btn-out,.btn-red{min-height:var(--h);text-align:center}
 label.btn-main,label.btn-soft,label.btn-out{display:block;box-sizing:border-box;width:100%;padding:14px;border-radius:var(--r-btn);font-weight:600;font-size:14px;letter-spacing:.3px;text-align:center;cursor:pointer;margin-bottom:var(--sp)}
 button:disabled{opacity:.5}
+input:disabled,select:disabled{opacity:.55;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 /* свой выпадающий список: настоящий select скрыт, вместо него кнопка .xsel и меню #xs (xsInit) */
 select.xs-native{display:none!important}
@@ -766,15 +767,15 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
   <!-- СПИСАНИЕ -->
   <div id="woffM" class="modal"><div class="modal-in">
     <div class="mhead"><h2>Списание</h2><button class="close" onclick="closeModal('woffM')" aria-label="Закрыть">×</button></div>
-    <label class="lbl">Товар</label>
-    <select id="wSel" data-search="1" data-empty="Нет товаров в наличии"></select>
-    <label class="lbl">Кол-во</label>
-    <input id="wQty" type="number" inputmode="decimal">
-    <label class="lbl">Причина</label>
-    <textarea id="wReason" rows="2" placeholder="Брак, увядание, сломан…"></textarea>
-    <label class="opt" id="wSupBox"><input type="checkbox" id="wSup">За счёт поставщика (рекламация, не убыток магазина)</label>
-    <label class="lbl">Фото (по желанию)</label>
-    <input type="file" id="wPhoto" accept="image/*">
+    <div class="card incO" style="padding:10px;">
+      <div class="row scF incTop"><div style="flex:3;"><label class="lbl">Товар</label><select id="wSel" data-search="1" data-empty="Нет товаров в наличии"></select></div>
+        <div><label class="lbl">Кол-во</label><input id="wQty" type="number" inputmode="decimal"></div></div>
+      <label class="lbl" style="margin-top:8px;">Причина</label>
+      <textarea id="wReason" rows="2" placeholder="Брак, увядание, сломан…"></textarea>
+      <label class="opt" id="wSupBox"><input type="checkbox" id="wSup">За счёт поставщика (рекламация, не убыток магазина)</label>
+      <label class="btn-soft" for="wPhoto" id="wPhotoL" style="margin-top:6px;">+ фото (по желанию)</label>
+      <input type="file" id="wPhoto" accept="image/*" style="display:none;" onchange="woffPhotoL()">
+    </div>
     <button class="btn-red" onclick="submitWoff()">Списать</button>
   </div></div>
 
@@ -1045,7 +1046,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
 <div id="syncBar" role="status">Обновляю данные…</div>
 
 <script>
-const APP_VERSION = "PROD 64 · 27.11.2026";   // doGet подставляет из Version.js (P4.5)
+const APP_VERSION = "PROD 65 · 27.11.2026";   // doGet подставляет из Version.js (P4.5)
 /** Ссылка развёртывания Apps Script (…/exec). Пусто — приложение работает внутри Google как раньше. */
 const API_URL = "https://script.google.com/macros/s/AKfycbwMraVPsYx4oR5FDobQ2ATKKp_tPPf4sRRqLsNnGkd7Jge16QCmTpotNF1JrHPpWiiCDg/exec";
 const R = { ADMIN: "Администратор", MANAGER: "Менеджер", FLORIST: "Флорист", LOGIST: "Логист", COURIER: "Курьер" };
@@ -2388,10 +2389,9 @@ function renderStock() {
   if (!S.user || !can("stock")) return;
   const q = (byId("sq").value || "").trim().toLowerCase(), crit = num(S.db.cfg.critical), showCost = can("cost");
   const l = S.db.stock.filter(i => (!q || i.name.toLowerCase().indexOf(q) > -1) && !(i.cat === VIT && i.phys <= 0));
-  const adm = S.user.role === R.ADMIN;   // E1: админ открывает карточку товара тапом
-  byId("listS").innerHTML = l.length ? l.map(i => {
+  byId("listS").innerHTML = l.length ? l.map(i => {   // E1: карточка товара тапом (SAY 27.11 — у всех ролей, кроме букетов витрины)
     const lack = i.av < 0, lim = i.min !== "" && i.min != null ? num(i.min) : crit, low = i.av < lim || i.phys < 0, th = catThumb(i);
-    return '<div class="card' + (low ? " low" : "") + (adm && i.id ? ' tap" onclick="openStockItem(\'' + esc(i.id) + '\')' : "") + '"><div class="vitTop">' +
+    return '<div class="card' + (low ? " low" : "") + (i.id && i.cat !== VIT ? ' tap" onclick="openStockItem(\'' + esc(i.id) + '\')' : "") + '"><div class="vitTop">' +
       (th ? '<img class="vitTh" src="' + esc(th) + '" data-id="' + esc(i.site.photos[0]) + '" alt="" loading="lazy" onerror="catThumbBad(this)">' : "") + "<div><b>" + esc(i.name) + "</b>" +
       '<div style="margin-top:2px;">Цена <b>' + money(i.price) + '</b> <span class="muted">· рекомендация ' + money(i.rrp) + "</span></div>" +
       '<div class="muted small" style="margin:2px 0 8px;">' + esc(i.cat) + (showCost ? " · себест. " + money(i.cost) : "") + (i.active ? "" : " · отключён") +
@@ -3504,9 +3504,10 @@ function admItems() {
   byId("itList").innerHTML = S.adm.items.filter(x => !q || x.name.toLowerCase().indexOf(q) > -1).map(x => '<div class="card tap" onclick="admItem(' + S.adm.items.indexOf(x) + ')"><div class="between"><b>' + esc(x.name) +
     '</b><span class="status' + (x.status === "Активен" ? "" : " off") + '">' + esc(x.status) + '</span></div><div class="muted small">' + esc(x.cat) + " · розничная: " + (x.price !== "" ? money(x.price) : "—") + " · РРЦ " + money(x.rrp) + " · минимум: " + (x.min !== "" ? fmt(x.min) : "—") + "</div></div>").join("");
 }
-/** E1: тап по товару на «Складе» (только админ) — та же карточка, что в Админ → Товары. Данные свежие: цену мог сменить приход. */
+/** E1: тап по товару на «Складе» — у админа та же карточка, что в Админ → Товары, у остальных узкая (stCard). Данные свежие: цену мог сменить приход. */
 function openStockItem(id) {
-  if (!S.user || S.user.role !== R.ADMIN) return;
+  if (!S.user || !id) return;
+  if (S.user.role !== R.ADMIN) { openStCard(id); return; }
   S.admSec = "items"; S.admFrom = "stock";
   byId("admTitle").textContent = "Товар"; byId("admBody").innerHTML = "";
   openModal("admM");
@@ -3516,6 +3517,34 @@ function openStockItem(id) {
     if (i < 0) { closeModal("admM"); toast("Товара нет в «Остатках»"); return; }
     admItem(i);
   }, "Открываем карточку…");
+}
+/** Карточка товара для не-админа (SAY 27.11): фото, минимум и штрихкод; остальное серым, меняет администратор. Себестоимость — с галочкой. */
+function openStCard(id) {
+  S.admSec = "items"; S.admFrom = "stock";
+  byId("admTitle").textContent = "Товар"; byId("admBody").innerHTML = "";
+  openModal("admM");
+  call("stockItem", [S.token, id], x => {
+    S.admForm = true;
+    byId("admTitle").textContent = x.name;
+    const st = S.db.stock.find(s => s.id === x.id), phOn = !!(st && st.site && st.site.photos);
+    const ro = (t, v) => '<label class="lbl">' + t + '</label><input disabled value="' + esc(v === "" || v == null ? "—" : String(v)) + '">';
+    byId("admBody").innerHTML = (phOn ? '<label class="lbl">Фото</label><div id="itPh" data-id="' + esc(x.id) + '"></div>' +
+        '<input type="file" id="itPhF" accept="image/*" multiple style="display:none;" onchange="itPhFiles(this,\'' + esc(x.id) + '\')">' : "") +
+      ro("Название", x.name) + ro("Категория", x.cat) + ro("Статус", x.status) + (x.group ? ro("Группа в приложении", x.group) : "") + ro("Раздел сайта", x.section) +
+      ro("Розничная цена", x.price !== "" ? money(x.price) : "") + ro("РРЦ", money(x.rrp)) + (x.cost !== undefined ? ro("Себестоимость", money(x.cost)) : "") +
+      '<label class="lbl">Постоянный минимум (пусто — не задан)</label><input id="itM" type="number" inputmode="decimal" value="' + (x.min !== "" ? x.min : "") + '">' +
+      '<label class="lbl">Штрихкод EAN-13</label><input id="itB" inputmode="numeric" maxlength="13" value="' + esc(x.barcode || "") + '">' +
+      '<p class="muted small" style="margin:-6px 4px 12px;">Штрихкод поставщика (13 цифр) или внутренний, созданный программой (начинается с 20). Сотрите — программа создаст новый внутренний.</p>' +
+      (x.barcode ? '<div style="background:#fff;border-radius:10px;padding:8px;text-align:center;margin-bottom:12px;">' + ean13Svg(x.barcode, 14).replace("<svg ", "<svg style=\"height:56px\" ") + "</div>" : "") +
+      '<p class="muted small">Название, категорию, цены, раздел сайта и статус меняет администратор.</p>' +
+      btnGroup([btnH("Сохранить", "stCardSave('" + esc(x.id) + "')", "btn-main"), btnH("Назад", "admItemBack()", "btn-soft")]);
+    if (phOn) itPhRender(x.id);
+  }, "Открываем карточку…", () => closeModal("admM"));
+}
+function stCardSave(id) {
+  const it = { id: id, min: byId("itM").value.trim(), barcode: byId("itB").value.trim(), requestId: uuid() }, name = byId("admTitle").textContent;
+  closeModal("admM");
+  enqueue({ label: "Товар «" + name + "»", fn: "stockItemSave", args: [S.token, it], ok: r => { toast(r.msg); applyData(r); } });
 }
 /** Назад из карточки товара: в список товаров или, если открыли со «Склада», закрыть. */
 function admItemBack() {
@@ -4414,7 +4443,7 @@ function sitePhotoPrep(file, ok, fail) {
 }
 function phItem(id) { return S.db.stock.find(x => x.id === id) || (S.vitSold || []).find(x => x.id === id) || null; }
 function openPhotos(id, back) {
-  const it = phItem(id); if (!it || !canCard(it)) return;
+  const it = phItem(id); if (!it || !(canCard(it) || it.cat !== VIT)) return;   // фото складского товара — любая роль (SAY 27.11)
   if (!it.site || !it.site.hasOwnProperty("photos")) { showMsg("В «Остатках» ещё нет колонок сайта. Администратору: меню таблицы SAYCRM → «Сайт: добавить колонки».", true); return; }
   if (!it.id) { showMsg("У товара нет ID. Администратору: меню таблицы SAYCRM → «ID товаров: присвоить».", true); return; }
   S.phUp = S.phUp || {}; S.phLocal = S.phLocal || {};
@@ -5451,7 +5480,13 @@ function openWoff() {
   byId("wSel").innerHTML = '<option value="" hidden>Выберите товар</option>' + S.db.stock.filter(i => i.av > 0).map(i =>
     '<option value="' + esc(i.name) + '">' + esc(i.name) + " (свободно " + fmt(i.av) + ")</option>").join("");
   byId("wSupBox").style.display = S.user.role === R.ADMIN ? "" : "none"; byId("wSup").checked = false;
+  woffPhotoL();
   openModal("woffM");
+}
+/** Кнопка фото списания: выбран снимок — его имя, нет — «+ фото». */
+function woffPhotoL() {
+  const f = byId("wPhoto").files, n = f && f[0] ? f[0].name : "";
+  byId("wPhotoL").textContent = n ? "Фото: " + n + " (сменить)" : "+ фото (по желанию)";
 }
 function submitWoff() {
   const name = byId("wSel").value, qty = num(byId("wQty").value), reason = byId("wReason").value.trim();
