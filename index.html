@@ -380,6 +380,7 @@ input.pr-warn{box-shadow:inset 0 0 0 2px #d9a400}
 /* форма заказа: обязательные поля отдельным блоком (B6) */
 .reqBox{border-color:var(--ink)}
 .reqBox label.lbl{font-weight:700;color:var(--ink)}
+#orderM.ed .noEd,#orderM:not(.ed) .edOnly{display:none!important}
 .pr-pills{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(46px,auto);align-content:start;min-height:98px;gap:6px;margin:-4px 0 var(--sp)}
 .pr-pills>.pr-pill:last-child:nth-child(odd){grid-column:1/-1}
 .pr-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border:1px solid var(--line);border-radius:999px;padding:3px 10px;line-height:1.25;color:var(--txt);text-align:center;overflow:hidden}
@@ -511,6 +512,7 @@ html[data-mode="pc"] .mbar{max-width:920px}
 .stock3>div{flex:1}.stock3 b{display:block;font-size:17px;color:var(--ink)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .kv span{color:var(--mut)}.kv b{text-align:right;font-weight:500;color:var(--ink)}
+.kv .cp{color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;-webkit-tap-highlight-color:transparent}
 .line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .x{background:none;border:none;color:var(--red);width:auto;padding:0 8px;margin:0;font-size:18px}
 .scF{align-items:flex-end}.scF>*{min-width:0}.scF input{padding:9px 12px;margin:0;font-size:15px}.scF label.lbl{margin:2px 0 4px;white-space:nowrap}
@@ -683,16 +685,20 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
 
   <!-- ФОРМА ЗАКАЗА -->
   <div id="orderM" class="modal"><div class="modal-in">
-    <div class="mhead"><h2>Новый заказ</h2><button class="close" onclick="closeModal('orderM')" aria-label="Закрыть">×</button></div>
+    <div class="mhead"><h2 id="oTitle">Новый заказ</h2><button class="close" onclick="closeOrderM()" aria-label="Закрыть">×</button></div>
     <!-- B6: обязательные поля (как проверяет сервер, createOrder_) сверху, остальное в «По желанию» -->
+    <!-- Заход 2: та же форма в режиме «Изменить данные» (класс ed): noEd скрыты, edOnly видны -->
     <div class="card reqBox" id="reqBox">
     <h3>Обязательные</h3>
+    <p class="muted small edOnly" id="edInfo"></p>
+    <div class="noEd">
     <div class="between"><label class="lbl">Состав</label><span id="oUpd" class="muted small"></span></div>
     <button type="button" class="btn-out" onclick="openOrderCat()">Выбрать товары</button>
     <div id="cartL" style="margin-top:10px;"></div>
     <div class="between" style="margin:10px 0 var(--sp);"><span class="muted">Сумма по ценам</span><b id="pSum">0</b></div>
     <label class="lbl">Цена продажи (товар, без доставки)</label>
     <input type="number" id="oFact" inputmode="decimal" oninput="S.factTouched=true;updDebt()">
+    </div>
     <!-- п.6 (SAY 27.11): стоимость доставки на виду, заполнять не обязательно: пусто — по зоне или 0 -->
     <label class="lbl">Стоимость доставки (по желанию)</label>
     <input type="number" id="oDlv" inputmode="decimal" oninput="updDebt()" placeholder="пусто — по зоне или 0">
@@ -705,7 +711,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <div id="oSrcWrap"><label class="lbl" id="oSrcLbl">Источник</label>
     <select id="oSrc"></select></div>
     </div>
-    <button class="btn-soft" id="optBtn" onclick="orderOpt()">По желанию: клиент, доставка, оплата ▾</button>
+    <button class="btn-soft noEd" id="optBtn" onclick="orderOpt()">По желанию: клиент, доставка, оплата ▾</button>
     <div id="optBox" hidden>
     <label class="lbl">Телефон</label>
     <input type="tel" id="cPhone" placeholder="+79161234567 или 4567" oninput="onPhoneInput()" style="margin:0;">
@@ -715,10 +721,12 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
     <input type="text" id="cName" oninput="syncSelfRec()">
     <p id="cNameHint" class="muted small" style="margin:6px 4px 0;"></p>
 
+    <div class="noEd">
     <label class="lbl">Памятные даты (ДД.ММ)</label>
     <div class="row">
       <input id="cMem1" placeholder="15.05" maxlength="5" inputmode="decimal" oninput="dmInput(this, event)">
       <input id="cMem2" placeholder="08.03" maxlength="5" inputmode="decimal" oninput="dmInput(this, event)">
+    </div>
     </div>
     <hr class="hr">
     <label class="lbl">Как получит</label>
@@ -737,7 +745,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
       </div>
     </div>
     <hr class="hr">
-    <div class="card" id="loyBox" style="display:none;">
+    <div class="card noEd" id="loyBox" style="display:none;">
       <h3>Система лояльности</h3>
       <div class="row">
         <div><label class="lbl">Скидка</label><select id="oDisc" onchange="applyDisc()" style="margin:0;"></select></div>
@@ -745,18 +753,25 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
       </div>
       <p class="muted small" style="margin:8px 0 0;">Скидка уменьшает цену продажи сразу. Бонусы не меняют цену — они уменьшают сумму, которую клиент платит деньгами. Обе строки считаются до итоговой оплаты.</p>
     </div>
+    <div class="noEd">
     <label class="lbl">Предоплата</label>
     <input type="number" id="oPrep" inputmode="decimal" oninput="updDebt()">
     <div id="oDebt"></div>
-    <label class="lbl">Способ предоплаты</label>
+    </div>
+    <label class="lbl" id="oPayLbl">Способ предоплаты</label>
     <select id="oPay"></select>
     <hr class="hr">
+    <div class="noEd">
     <label class="lbl">Фото-пример</label>
     <input type="file" id="oPhoto" accept="image/*">
+    </div>
     <label class="lbl">Комментарий</label>
     <textarea id="oCom" rows="2"></textarea>
+    <label class="lbl">Текст открытки</label>
+    <textarea id="oCard" rows="2" placeholder="по желанию"></textarea>
     </div>
-    <div class="btns"><button class="btn-main" onclick="submitOrder()">Создать заказ</button><button class="btn-out" id="oIssueBtn" onclick="submitOrder(true)">Создать и выдать</button></div>
+    <div class="btns noEd"><button class="btn-main" onclick="submitOrder()">Создать заказ</button><button class="btn-out" id="oIssueBtn" onclick="submitOrder(true)">Создать и выдать</button></div>
+    <div class="btns edOnly"><button class="btn-main" onclick="submitEditData()">Сохранить изменения</button></div>
   </div></div>
 
   <!-- ПРИХОД -->
@@ -1052,7 +1067,7 @@ button.phR{position:absolute;left:2px;right:2px;top:50%;transform:translateY(-50
 <div id="syncBar" role="status">Обновляю данные…</div>
 
 <script>
-const APP_VERSION = "PROD 66 · 27.11.2026";   // doGet подставляет из Version.js (P4.5)
+const APP_VERSION = "PROD 67 · 29.11.2026";   // doGet подставляет из Version.js (P4.5)
 /** Ссылка развёртывания Apps Script (…/exec). Пусто — приложение работает внутри Google как раньше. */
 const API_URL = "https://script.google.com/macros/s/AKfycbwMraVPsYx4oR5FDobQ2ATKKp_tPPf4sRRqLsNnGkd7Jge16QCmTpotNF1JrHPpWiiCDg/exec";
 const R = { ADMIN: "Администратор", MANAGER: "Менеджер", FLORIST: "Флорист", LOGIST: "Логист", COURIER: "Курьер" };
@@ -1514,7 +1529,7 @@ function qRetryLater() {
 window.addEventListener("online", () => { if (Q.jobs.length) { Q.offline = false; updQ(); runQ(); } });
 window.addEventListener("offline", () => { Q.offline = true; updQ(); });
 /** Записи, которые сервер узнаёт по requestId (dedupePut_ / onceRq_): после обрыва можно спросить opStatus, прошла ли. */
-const RQ_SAFE = ["createOrder", "updateOrderStatus","processStock", "addPayment", "refundOverpay", "editOrderItems", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll", "wheelGiftIssue"];
+const RQ_SAFE = ["createOrder", "updateOrderStatus","processStock", "addPayment", "refundOverpay", "editOrderItems", "editOrderData", "inventory", "buildVitrine", "disassembleVitrine", "sellNow", "cashOperation", "cashRecount", "cashStart", "courierCashOp", "adjustBonus", "adjustBonusAll", "undoIssue", "saveSiteCard", "sitePhotoAdd", "sitePhotoSet", "saveShift", "saveExpense", "salaryAdjust", "salaryPayout", "salaryPayoutAll", "wheelGiftIssue"];
 /** requestId действия: поле requestId в объекте или строка вида uuid() среди аргументов. Пусто — проверить нельзя. */
 function jobRq(j) {
   if (RQ_SAFE.indexOf(j.fn) < 0) return "";
@@ -2064,8 +2079,10 @@ function openCard(id) {
   const short = orderShortage(o);
   if (short.length) h += '<div class="warn">⚠ Заказ под поставку. Сейчас на складе не хватает: ' + short.map(x => esc(x.name) + " (есть " + fmt(x.have) + ", нужно " + fmt(x.need) + ")").join(", ") + (S.db.cfg.minus ? ". Включена сборка в минус: «Собран» можно отметить сразу, остаток уйдёт в минус.</div>" : ". «Собран» — после прихода.</div>");
   const goods = Math.round((num(o.fact) - num(o.dlvClient)) * 100) / 100;
-  h += kv("Выдача", esc(o.date)) + kv("Клиент", esc(o.client) + (o.phone ? "<br>" + esc(o.phone) : "")) +
-    kv("Получатель", nl(o.recipient)) + kv("Адрес", nl(o.addr)) + kv("Зона", esc(o.zone)) + kv("Состав", nl(o.desc)) +
+  S.cpVals = [];
+  const rc = splitRecipient(o.recipient);
+  h += kv("Выдача", esc(o.date)) + kv("Клиент", esc(o.client) + (o.phone ? "<br>" + cpH(o.phone) : "")) +
+    kv("Получатель", rc.phone ? cpH(rc.name) + (rc.name ? "<br>" : "") + cpH(rc.phone) : cpH(o.recipient)) + kv("Адрес", cpH(o.addr)) + kv("Зона", esc(o.zone)) + kv("Открытка", nl(o.card)) + kv("Состав", nl(o.desc)) +
     kv("По ценам", money(o.plan)) + (o.dlvClient ? kv("Товар", money(goods) + arrow) + kv("Доставка (клиент платит)", money(o.dlvClient)) + kv("Итого заказ", money(o.fact)) : kv("Цена продажи", money(o.fact) + arrow)) +
     kv("Оплачено", money(o.paid)) + (o.bonusUsed ? kv("Оплачено бонусами", money(o.bonusUsed)) : "") + (o.bonusAdd ? kv("Начислено бонусов", fmt(o.bonusAdd)) : "") +
     kv("Оплаты", (o.pays || []).map(p => esc(p.method) + " " + money(p.sum) + ' <span class="muted small">' + esc(p.by || "") + " " + esc(p.at || "") + "</span>").join("<br>")) + kv("Источник", esc(o.source)) + kv("Скидка", esc(o.discount)) +
@@ -2088,6 +2105,7 @@ function openCard(id) {
   }
   if ((s === ST.WAIT && (can("order") || can("build"))) || ([ST.WORK, ST.DONE, ST.PICKUP_WAIT].indexOf(s) > -1 && can("build") && (me.role === R.ADMIN || o.assembler === me.name)) || ((s === ST.DONE || s === ST.PICKUP_WAIT) && me.role === R.MANAGER))
     h += btnH("Изменить состав", "openEdit('" + o.id + "')", "btn-soft");
+  if (canEditData(o)) h += btnH("Изменить данные", "openEditData('" + o.id + "')", "btn-soft");
   if (s === ST.WAIT && can("build") && S.db.cfg.takeBtn) h += btnH("Взять в сборку", "doStatus('" + o.id + "','" + ST.WORK + "',{},null,true)", "btn-main");
   if (s === ST.WAIT && can("build") && !S.db.cfg.takeBtn)   // B7: без «Взять в сборку» — сразу «Собран»
     h += '<label class="lbl">Фото сборки ' + (S.db.cfg.photoRequired ? "(обязательно)" : "(по желанию)") + '</label><input type="file" id="aPhoto" accept="image/*">' +
@@ -2098,6 +2116,9 @@ function openCard(id) {
         btnH("Собран", "confirmDone('" + o.id + "')", "btn-main") + btnH("Вернуть в общий пул", "doStatus('" + o.id + "','" + ST.WAIT + "')", "btn-out");
     } else h += '<p class="muted">Заказ собирает ' + esc(o.assembler) + ".</p>";
   }
+  if (TERMINAL.indexOf(s) > -1 ? me.role === R.ADMIN : [ST.DONE, ST.PICKUP_WAIT, ST.COURIER].indexOf(s) > -1 && can("build"))
+    h += '<label class="lbl">' + (o.photoAs ? "Заменить фото сборки" : "Фото сборки") + '</label><input type="file" id="asPhoto" accept="image/*">' +
+      btnH(o.photoAs ? "Заменить фото" : "Добавить фото", "addAsPhoto('" + o.id + "')", "btn-out");
   if (s === ST.DONE && issuer && pickup) h += btnH("Выдан самовывозом", "closeOrder('" + o.id + "','" + ST.PICKED + "')", "btn-main");
   if (s === ST.DONE && issuer) {
     const cs = S.db.couriers || [], hasOwn = cs.length > 0;   // «Наш курьер» — только сотрудники с должностью «Курьер»
@@ -2125,7 +2146,7 @@ function openCard(id) {
 
   const docs = canPrintDocs(), dlv = isDelivery(o) && TERMINAL.indexOf(s) < 0;
   h += btnGroup([docs && btnH("Товарный чек", "printReceipt('" + o.id + "')", "btn-main"), dlv && btnH("Лист курьера", "printCourier('" + o.id + "')", docs ? "btn-main" : "btn-out")]);
-  if (o.phone) h += btnGroup([btnH("Написать клиенту", "writeClient('" + o.id + "')", "btn-out")]);
+  h += btnGroup([o.phone && btnH("Написать клиенту", "writeClient('" + o.id + "')", "btn-out"), btnH("Скопировать всё", "copyOrderAll('" + o.id + "')", "btn-out")]);
   h += '<hr class="hr"><h3>Комментарии</h3>' + (o.comments ? '<div class="pre">' + esc(o.comments) + "</div>" : '<p class="muted">Пока нет.</p>') +
     '<textarea id="cmTxt" rows="2" placeholder="Новый комментарий"></textarea>' + btnH("Добавить комментарий", "addComment('" + o.id + "')", "btn-out");
 
@@ -2144,6 +2165,7 @@ function orderActions(o) {
   if (st === ST.COURIER && can("issue")) { a.push(["Получен покупателем", "closeOrder('" + o.id + "','" + ST.RECEIVED + "')"]); a.push(["Отказ покупателя", "askCancel('" + o.id + "','" + ST.REFUSED + "')"]); }
   if (debtOf(o) > 0 && can("pay")) a.push(["Принять оплату " + money(debtOf(o)), "payOrder('" + o.id + "')"]);
   if ((st === ST.WAIT && (can("order") || can("build"))) || ([ST.WORK, ST.DONE, ST.PICKUP_WAIT].indexOf(st) > -1 && can("build") && mine) || ((st === ST.DONE || st === ST.PICKUP_WAIT) && me.role === R.MANAGER)) a.push(["Изменить состав", "openEdit('" + o.id + "')"]);
+  if (canEditData(o)) a.push(["Изменить данные", "openEditData('" + o.id + "')"]);
   a.push(["Открыть карточку", "openCard('" + o.id + "')"]);
   if (canPrintDocs()) a.push(["Товарный чек", "printReceipt('" + o.id + "')"]);
   if (TERMINAL.indexOf(st) < 0 && isDelivery(o)) a.push(["Лист курьера", "printCourier('" + o.id + "')"]);
@@ -2236,6 +2258,15 @@ function confirmDone(id) {
   askConfirm(short.length ? "Товара на складе не хватает: " + short.map(x => x.name + " (есть " + fmt(x.have) + ", нужно " + fmt(x.need) + ")").join(", ") +
     ".\n\nОтметить «Собран» в минус? Остаток уйдёт в минус, приход его закроет. Себестоимость — по текущей средней цене." : "Отметить заказ собранным? Товар спишется со склада.",
     () => doStatus(id, ST.DONE, {}, "aPhoto"), short.length ? "Собран в минус" : "Собран");
+}
+/** Фото сборки после «Собран» (сервер проверяет права и статус). */
+function addAsPhoto(id) {
+  const file = photoFile("asPhoto");
+  if (!file) { showMsg("Выберите фото сборки.", true); return; }
+  const args = [S.token, id, null, uuid()];
+  toast("Фото отправляется");
+  enqueue({ label: "Фото сборки #" + id, fn: "orderPhotoAdd", args: args, noShift: true, prep: photoPrep(file, args, 2),
+    ok: r => { haptic("success"); toast(r.msg); applyData(r, () => refreshCard(id)); } });
 }
 /** Выдача: без долга — подтверждение; с долгом — окно оплаты на всю сумму (в долг не выдаём). */
 function closeOrder(id, to, photoInput) {
@@ -2437,6 +2468,7 @@ function optionsHtml(list, placeholder, choice) { return '<option value=""' + (c
 // ---------- форма заказа ----------
 function openOrderForm() {
   if (needShift()) return;
+  if (S.edd) editExit();   // форму закрыли не крестиком, а режим «Изменить данные» остался
   const L = S.db.lists;
   const srcReq = !!(S.db.cfg && S.db.cfg.srcRequired);
   byId("oSrcLbl").textContent = "Источник";
@@ -2459,7 +2491,9 @@ function openOrderForm() {
     byId("oHour").innerHTML = hh;
   }
   const zs = S.db.zones || [], zSel = byId("oZone"), zKeep = zSel.value;
-  byId("zoneWrap").style.display = zs.length ? "block" : "none";
+  const zOn = S.db.cfg.zonesOn !== false;   // заход 2: «Зоны доставки» = Нет — выбора зоны нет
+  byId("zoneWrap").style.display = zs.length && zOn ? "block" : "none";
+  byId("oDlv").placeholder = zOn && zs.length ? "пусто — по зоне или 0" : "пусто — 0";
   zSel.innerHTML = '<option value="">Без зоны</option>' + zs.map(z => '<option value="' + esc(z.name) + '">' + esc(z.name) + (z.price ? " — " + money(z.price) : "") + "</option>").join("");
   zSel.value = zKeep;
   if (!S.dlv) setDlv("Самовывоз");
@@ -2518,7 +2552,7 @@ function onZone() {
 /** Доставка, которую платит клиент (самовывоз — 0; пустое поле — цена зоны или 0). */
 function dlvFee() {
   if (S.dlv === "Самовывоз") return 0;
-  const v = byId("oDlv").value, z = (S.db.zones || []).find(x => x.name === byId("oZone").value);
+  const v = byId("oDlv").value, z = (S.db.cfg || {}).zonesOn === false ? null : (S.db.zones || []).find(x => x.name === byId("oZone").value);
   return Math.max(0, v === "" ? num(z && z.price) : num(v));
 }
 const PHONE_HINT = "Полный номер с кодом страны (+79161234567, +375291234567, +77011234567) или 4 последние цифры (4567) — клиент ищется сам.";
@@ -2749,7 +2783,7 @@ function showBonus(c) {
   if (!S.clientBonus) byId("oBonus").value = "";
 }
 function resetOrderForm() {
-  ["cPhone", "cName", "cMem1", "cMem2", "oDay", "oHour", "oMin", "oRec", "oAddr", "oFact", "oPrep", "oPay", "oCom", "oBonus", "oDisc", "oZone", "oDlv"].forEach(id => { byId(id).value = ""; });
+  ["cPhone", "cName", "cMem1", "cMem2", "oDay", "oHour", "oMin", "oRec", "oAddr", "oFact", "oPrep", "oPay", "oCom", "oCard", "oBonus", "oDisc", "oZone", "oDlv"].forEach(id => { byId(id).value = ""; });
   showBonus(null);
   setDlv("Самовывоз");
   byId("oPhoto").value = ""; byId("cResults").innerHTML = ""; byId("selfRec").checked = false; S.autoSrc = false; S.lastQ = ""; byId("cNameHint").textContent = ""; onPhoneInput();
@@ -2789,9 +2823,9 @@ function submitOrder(issue) {
   const d = { discount: byId("oDisc").value, bonus: bonus, requestId: S.reqOrder || uuid(), phone: phone, clientName: byId("cName").value.trim(), mem1: m1, mem2: m2,
     source: byId("oSrc").value, date: isoToRu(day) + " " + hh + ":" + mm, recipient: byId("oRec").value.trim(),
     dlvType: S.dlv, address: S.dlv === "Самовывоз" ? "" : byId("oAddr").value.trim(),
-    zone: S.dlv === "Самовывоз" ? "" : byId("oZone").value, dlvClient: dlvC,
+    zone: S.dlv === "Самовывоз" || S.db.cfg.zonesOn === false ? "" : byId("oZone").value, dlvClient: dlvC,
     items: S.cart.map(c => ({ name: c.name, qty: c.qty, id: c.id || "" })), fact: factRaw === "" ? "" : goods, prepay: prep,
-    payMethod: byId("oPay").value, comment: byId("oCom").value.trim() };
+    payMethod: byId("oPay").value, comment: byId("oCom").value.trim(), card: byId("oCard").value.trim() };
   const go = () => {
     const draft = saveDraft(), file = photoFile("oPhoto");
     resetOrderForm(); closeModal("orderM");
@@ -2806,17 +2840,21 @@ function submitOrder(issue) {
 }
 /** Черновик формы — чтобы вернуть его, если сервер откажет. */
 function saveDraft() {
-  const ids = ["cPhone", "cName", "cMem1", "cMem2", "oSrc", "oDay", "oHour", "oMin", "oRec", "oAddr", "oFact", "oPrep", "oPay", "oCom", "oBonus", "oDisc", "oZone", "oDlv"];
+  const ids = ["cPhone", "cName", "cMem1", "cMem2", "oSrc", "oDay", "oHour", "oMin", "oRec", "oAddr", "oFact", "oPrep", "oPay", "oCom", "oCard", "oBonus", "oDisc", "oZone", "oDlv"];
   const v = {}; ids.forEach(i => { v[i] = byId(i).value; });
   return { v: v, cart: S.cart.map(c => Object.assign({}, c)), dlv: S.dlv, self: byId("selfRec").checked, touched: S.factTouched, bonus: S.clientBonus || 0 };
 }
 function restoreDraft(dr) {
   openOrderForm();
+  fillDraft(dr);
+  orderOpt(true);
+}
+/** Поля формы из черновика (без открытия окна): после ошибки сервера и после «Изменить данные». */
+function fillDraft(dr) {
   Object.keys(dr.v).forEach(i => { byId(i).value = dr.v[i]; });
   S.cart = dr.cart; S.factTouched = dr.touched; setDlv(dr.dlv || "Самовывоз"); byId("selfRec").checked = dr.self; syncSelfRec();
   S.lastQ = normPhone(dr.v.cPhone); showBonus(dr.bonus ? { bonus: dr.bonus } : null); byId("oBonus").value = dr.v.oBonus;
   renderCart(); if (dr.touched) byId("oFact").value = dr.v.oFact; updDebt(); onPhoneInput();
-  orderOpt(true);
 }
 function sendOrder(d, draft, file) {
   enqueue({ label: "Новый заказ (" + (d.clientName || d.phone || "без имени") + ")", fn: "createOrder", args: [S.token, d], prep: photoPrep(file, d, "photo"),
@@ -2842,6 +2880,95 @@ function sendOrder(d, draft, file) {
         onOk: () => () => restoreDraft(draft) });
       return true;
     } });
+}
+
+// ---------- изменение данных заказа (заход 2): та же форма «Новый заказ» в режиме ed ----------
+/** Те же права, что проверяет сервер (editDataGuard_). */
+function canEditData(o) {
+  const me = S.user, st = o.status;
+  if (me.role === R.ADMIN) return true;
+  if (TERMINAL.indexOf(st) > -1) return false;
+  if (st === ST.WAIT) return can("order") || can("build");
+  if (me.role === R.MANAGER && [ST.DONE, ST.PICKUP_WAIT, ST.COURIER].indexOf(st) > -1) return true;
+  return [ST.WORK, ST.DONE, ST.PICKUP_WAIT].indexOf(st) > -1 && can("build") && o.assembler === me.name;
+}
+/** Значение в списке; старого значения в списке уже нет — добавить его, чтобы не стереть молча. */
+function selKeep(sel, v) {
+  if (v && !Array.prototype.some.call(sel.options, x => x.value === v)) sel.insertAdjacentHTML("beforeend", '<option value="' + esc(v) + '">' + esc(v) + "</option>");
+  sel.value = v || "";
+}
+function openEditData(id) {
+  if (needShift()) return;
+  const o = findOrder(id); if (!o) return;
+  const draft = saveDraft();   // недописанный новый заказ вернётся в форму после правки
+  resetOrderForm();
+  openOrderForm();
+  const type = o.dlvType === "Курьер" || (!o.dlvType && o.addr) ? "Курьер" : "Самовывоз";
+  S.edd = { id: id, o: o, type: type, draft: draft };
+  byId("orderM").classList.add("ed");
+  byId("oTitle").textContent = "Данные заказа #" + id;
+  byId("oPayLbl").textContent = "Способ оплаты";
+  byId("edInfo").textContent = "Состав и цена товара меняются в «Изменить состав». Итог сейчас " + money(o.fact) + ", оплачено " + money(o.paid) + ". Новая стоимость доставки пересчитает итог и долг.";
+  byId("cPhone").value = o.phone || ""; S.lastQ = o.phone || "";
+  byId("cPhoneHint").textContent = o.phone ? "Сохранится как " + o.phone : PHONE_HINT;
+  byId("cName").value = o.client || "";
+  byId("oRec").value = o.recipient || "";
+  setDlv(type);
+  byId("oAddr").value = o.addr || "";
+  selKeep(byId("oZone"), o.zone);
+  byId("oDlv").value = type === "Курьер" ? String(num(o.dlvClient)) : "";
+  const dt = String(o.date || "");
+  byId("oDay").value = ruToIso(dt.slice(0, 10));
+  selKeep(byId("oHour"), dt.slice(11, 13)); selKeep(byId("oMin"), dt.slice(14, 16));
+  selKeep(byId("oSrc"), o.source); selKeep(byId("oPay"), o.payMethod);
+  byId("oCard").value = o.card || "";
+  byId("oCom").placeholder = "новый комментарий, добавится к прежним";
+  orderOpt(true);
+}
+/** Выход из режима «Изменить данные»: форма снова «Новый заказ» с прежним черновиком. */
+function editExit() {
+  const dr = S.edd && S.edd.draft;
+  S.edd = null;
+  byId("orderM").classList.remove("ed");
+  byId("oTitle").textContent = "Новый заказ"; byId("oPayLbl").textContent = "Способ предоплаты"; byId("oCom").placeholder = "";
+  resetOrderForm();
+  if (dr) fillDraft(dr);
+}
+function closeOrderM() { closeModal("orderM"); if (S.edd) editExit(); }
+/** Отправляет только изменённые поля; сервер проверяет права и считает деньги сам. */
+function submitEditData() {
+  const e = S.edd; if (!e) return;
+  const o = e.o, d = {}, day = byId("oDay").value, hh = byId("oHour").value, mm = byId("oMin").value;
+  if (!day || !hh || !mm) { showMsg("Выберите дату, часы и минуты выдачи.", true); return; }
+  if (S.dlv !== "Самовывоз" && !byId("oAddr").value.trim()) { showMsg("Укажите адрес доставки или выберите «Самовывоз».", true); return; }
+  if (S.dlv === "Самовывоз" && num(byId("oDlv").value) > 0) { showMsg("Указана стоимость доставки, а выбран «Самовывоз». Выберите «Доставка» или очистите поле.", true); return; }
+  if (num(byId("oDlv").value) < 0) { showMsg("Стоимость доставки не может быть отрицательной.", true); return; }
+  const rawPhone = byId("cPhone").value.trim(), phone = normPhone(rawPhone);
+  if (rawPhone && !phoneOk(phone)) { showMsg("Проверьте телефон: " + phone + ". Нужен полный номер с кодом страны, например +79161234567. Если искали по 4 цифрам — выберите клиента из списка.", true); return; }
+  const put = (k, v, was) => { if (String(v) !== String(was == null ? "" : was)) d[k] = v; };
+  put("phone", phone, o.phone);
+  const name = byId("cName").value.trim();
+  if (d.phone !== undefined || name !== o.client) d.clientName = /^(Розничный покупатель|Клиент …)/.test(name) ? "" : name;
+  put("recipient", byId("oRec").value.trim(), o.recipient);
+  put("dlvType", S.dlv, e.type);
+  if (S.dlv !== "Самовывоз") {
+    put("address", byId("oAddr").value.trim(), o.addr);
+    if (S.db.cfg.zonesOn !== false) put("zone", byId("oZone").value, o.zone);
+    put("dlvClient", dlvFee(), num(o.dlvClient));
+  }
+  put("date", isoToRu(day) + " " + hh + ":" + mm, o.date);
+  put("source", byId("oSrc").value, o.source);
+  put("payMethod", byId("oPay").value, o.payMethod);
+  put("card", byId("oCard").value.trim(), o.card);
+  const com = byId("oCom").value.trim();
+  if (com) d.comment = com;
+  if (!Object.keys(d).length) { showMsg("Ничего не изменилось.", true); return; }
+  d.requestId = uuid();   // повтор после обрыва не запишет второй раз (RQ_SAFE)
+  const id = e.id;
+  closeOrderM();
+  enqueue({ label: "Данные #" + id, fn: "editOrderData", args: [S.token, id, d],
+    ok: r => { if (r.overpay > 0) showMsg(r.msg); else toast(r.msg); applyData(r, () => refreshCard(id)); },
+    fail: m => { dialog({ title: "Данные не изменены", html: "<p>" + esc(m) + "</p>", ok: "Понятно" }); return true; } });
 }
 
 // ---------- изменение состава ----------
@@ -3618,6 +3745,7 @@ function admItem(i) {
     (x.barcode ? '<div style="background:#fff;border-radius:10px;padding:8px;text-align:center;margin-bottom:12px;">' + ean13Svg(x.barcode, 14).replace("<svg ", "<svg style=\"height:56px\" ") + "</div>" : "") +
     '<p class="muted small">Новые товары заводятся приходом на складе.</p>' + btnGroup([btnH("Сохранить", "admSaveItem(" + i + ")", "btn-main"),
       x.id && S.db.stock.some(s => s.id === x.id) && btnH("Карточка для сайта", "openSiteCard(" + S.db.stock.findIndex(s => s.id === x.id) + ")", "btn-out"),
+      x.id && btnH("Приходы и себестоимость", "incCostOpen(" + i + ")", "btn-out"),
       btnH("Удалить товар", "admDelItem(" + i + ")", "btn-soft"),
       btnH("Назад", "admItemBack()", "btn-soft")]);
   byId("itC").value = x.cat; byId("itS").value = x.status;
@@ -3660,6 +3788,45 @@ function admSaveItem(i) {
   Object.assign(x, { cat: it.cat, status: it.status, price: it.price === "" ? "" : ceil5(num(it.price)), min: it.min === "" ? "" : num(it.min), barcode: it.barcode }, it.group !== undefined ? { group: it.group } : {});
   admItemBack();
   admJob("Товар «" + x.name + "»", "adminSaveItem", [S.token, it]);
+}
+/**
+ * Приходы товара и правка себестоимости проведённого прихода (вариант Б, только админ). Пересчитывается себестоимость
+ * проданного, списаний и витрины по цепочке; цены продажи и суммы заказов не меняются.
+ */
+function incCostOpen(i) {
+  const x = S.adm.items[i];
+  call("incomeCostList", [S.token, x.id], l => {
+    S.ic = { i: i, rows: l.rows, name: l.name };
+    byId("admTitle").textContent = "Приходы: " + l.name;
+    byId("admBody").innerHTML = (l.rows.length ? l.rows.map((r, k) => '<div class="card">' + kv("Дата", esc(r.date)) + kv("Основание", esc(r.basis)) +
+        kv("Пришло", fmt(r.qty) + " × " + money(r.price)) + btnGroup([btnH("Изменить себестоимость", "incCostEdit(" + k + ")", "btn-out")]) + "</div>").join("")
+      : '<p class="muted">Приходов этого товара нет.</p>') +
+      '<p class="muted small">Показаны последние 20 приходов. Правка пересчитает себестоимость проданного после прихода, списаний и букетов витрины. Розничная цена, цены букетов и суммы заказов не меняются.</p>' +
+      btnGroup([btnH("Назад", "admItem(" + i + ")", "btn-soft")]);
+  }, "Загружаем приходы…");
+}
+function incCostEdit(k) {
+  const r = S.ic.rows[k];
+  dialog({ title: "Себестоимость прихода", ok: "Посчитать",
+    html: '<p class="muted small">' + esc(S.ic.name) + ", " + esc(r.date) + ": " + fmt(r.qty) + " × " + money(r.price) + "</p>" +
+      '<label class="lbl">Новая себестоимость за штуку</label><input type="number" id="icNew" inputmode="decimal" step="0.01" min="0" value="' + r.price + '">',
+    onOk: root => {
+      const v = root.querySelector("#icNew").value.trim(), p = num(v);
+      if (v === "" || p < 0) { dlgError("Укажите себестоимость за штуку, 0 или больше."); return false; }
+      if (p === r.price) { dlgError("Цена та же, что в приходе."); return false; }
+      const d = { row: r.row, price: r.price, newPrice: p };
+      return () => call("incomeCostPreview", [S.token, d], pv => {
+        const sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + money(Math.abs(v));
+        dialog({ title: "Подтвердите пересчёт", ok: "Подтвердить",
+          html: "<p>«" + esc(pv.name) + "»: " + money(pv.oldPrice) + " → " + money(pv.newPrice) + " за штуку. Пересчитаем движений склада: " + pv.moves + ".</p>" +
+            kv("Себестоимость проданного", sign(pv.soldDelta)) + kv("Заказов", pv.orders) +
+            (pv.woffDelta ? kv("Списания", sign(pv.woffDelta)) : "") + (pv.bouquets ? kv("Букетов витрины", pv.bouquets) : "") +
+            kv("Себестоимость на складе", money(pv.costWas) + " → " + money(pv.costNow)) +
+            '<p class="muted small">Цены продажи, суммы заказов и оплаты не меняются.</p>',
+          onOk: () => () => enqueue({ label: "Себестоимость «" + pv.name + "»", fn: "incomeCostApply", args: [S.token, Object.assign({ requestId: uuid() }, d)],
+            ok: res => { toast(res.msg); applyData(res); if (byId("admM").classList.contains("on") && byId("admTitle").textContent.indexOf("Приходы: ") === 0) incCostOpen(S.ic.i); } }) });
+      }, "Считаем…");
+    } });
 }
 /** Удалить товар насовсем. Сервер откажет, если у товара есть история; тогда предлагаем «Отключить». */
 function admDelItem(i) {
@@ -4323,6 +4490,37 @@ function copyText(t) {
   try { document.execCommand("copy"); } catch (e) {}
   ta.remove();
 }
+/** Копировать с плашкой «Скопировано»: clipboard, при отказе (Telegram WebView) — через скрытое поле. */
+function copyToast(t, msg) {
+  const ok = () => { haptic("light"); toast(msg || "Скопировано"); };
+  const old = () => {
+    const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;"; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let r = false; try { r = document.execCommand("copy"); } catch (e) {}
+    ta.remove(); if (r) ok(); else toast("Не удалось скопировать");
+  };
+  try { if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, old); else old(); } catch (e) { old(); }
+}
+/** Значение в карточке, которое копируется по тапу. */
+function cpH(v) {
+  const t = String(v == null ? "" : v).trim(); if (!t) return "";
+  S.cpVals.push(t);
+  return '<span class="cp" onclick="copyToast(S.cpVals[' + (S.cpVals.length - 1) + '])">' + esc(t).replace(/\n/g, "<br>") + "</span>";
+}
+/** «Получатель: имя и телефон» одной строкой → имя и телефон отдельно. */
+function splitRecipient(s) {
+  const t = String(s || "").trim(), m = t.match(/\+?\d[\d\s()\-]{8,}\d/);
+  if (!m) return { name: t, phone: "" };
+  return { name: t.replace(m[0], " ").replace(/\s+/g, " ").replace(/^[\s,;:—-]+|[\s,;:—-]+$/g, ""), phone: m[0].trim() };
+}
+/** «Скопировать всё» для курьера. */
+function copyOrderAll(id) {
+  const o = findOrder(id); if (!o) return;
+  const rc = splitRecipient(o.recipient), debt = debtOf(o);
+  const line = (k, v) => { const t = String(v == null ? "" : v).trim(); return t ? k + ": " + t : ""; };
+  copyToast(["Заказ #" + o.id, line("Выдача", o.date), line("Получатель", rc.name), line("Телефон", rc.phone || o.phone), line("Адрес", o.addr),
+    line("Состав", o.desc), line("Комментарий", o.comments), line("Текст открытки", o.card), debt > 0 ? "К оплате: " + money(debt) : ""].filter(x => x).join("\n"));
+}
 // ---------- колесо подарков в карточке заказа (W3) ----------
 function wheelOf(id) { const w = S.db.wheel, m = S.more && S.more.wheel; return (w && w.byOrder[id]) || (m && m.byOrder[id]) || null; }
 function wheelGifts(phone) { const w = S.db.wheel; return (w && phone && w.gifts[phone]) || []; }
@@ -4354,7 +4552,7 @@ function wheelCardHtml(o) {
   S.wPhone = S.wPhone || {}; S.wPhone[o.id] = o.phone || "";
   const sh = (t, ch) => btnH(t, "shareWheel('" + o.id + "','" + ch + "')", "btn-out btn-pill");
   if (w) h += kv("Код колеса", esc(w.code) + (w.status === "отозван" ? ' <span class="muted small">(отозван)</span>' : "")) +
-    (w.msg ? btnGroup([sh("Telegram", "tg"), sh("WhatsApp", "wa"), sh("MAX", "max"), sh("Копировать", "copy")]) : "");
+    (w.msg ? '<div style="height:var(--sp)"></div>' + btnGroup([sh("Telegram", "tg"), sh("WhatsApp", "wa"), sh("MAX", "max"), sh("Копировать", "copy")]) : "");
   if (TERMINAL.indexOf(o.status) < 0 && o.phone && (can("order") || can("issue")))
     wheelGifts(o.phone).filter(g => !(S.giftLater || {})[g.code]).forEach(g => {
       h += '<div class="card"><p>Есть подарок: <b>' + esc(g.prize) + "</b> до " + esc(g.until) + ". Выдать?</p>" +
